@@ -155,13 +155,23 @@ export const likeRateLimit = createRateLimiter(10, "1 m");
 export const apiRateLimit = createRateLimiter(100, "1 m");
 
 /**
- * Admin sign-in: 10 attempts per IP per quarter hour, and 20 per address per
- * hour from anywhere. The second caps a distributed guess at the one admin
- * address; its cost is that a flood aimed at that address locks the real
- * admin out for up to an hour.
+ * Admin sign-in, three tiers:
+ *
+ * - per IP: 10 attempts per quarter hour, whatever the address;
+ * - per IP and address: 5 per quarter hour, the tier a guesser at the admin
+ *   address meets first;
+ * - per address from anywhere: 200 a day, a last brake on a distributed
+ *   guess.
+ *
+ * The address-only tier used to be 20 an hour: anyone who knew the admin
+ * address could lock the admin out from a single machine. Now a lock-out
+ * takes 200 attempts a day from many addresses (each IP stops at 10 per
+ * quarter hour), while 200 bcrypt-cost guesses a day are no threat to a
+ * real password.
  */
 export const loginIpRateLimit = createRateLimiter(10, "15 m");
-export const loginEmailRateLimit = createRateLimiter(20, "1 h");
+export const loginIpEmailRateLimit = createRateLimiter(5, "15 m");
+export const loginEmailRateLimit = createRateLimiter(200, "1 d");
 
 // ---------------------------------------------------------------------------
 // Helper — get client identifier for rate limiting

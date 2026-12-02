@@ -6,6 +6,7 @@ import { z } from "zod";
 import {
   getRateLimitIdentifier,
   loginEmailRateLimit,
+  loginIpEmailRateLimit,
   loginIpRateLimit,
 } from "@/lib/ratelimit";
 
@@ -63,11 +64,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // 0. Rate limit before any password work. Until now nothing stood
         //    between a script and unlimited guesses.
         const ip = getRateLimitIdentifier(request);
-        const [byIp, byEmail] = await Promise.all([
+        const address = email.toLowerCase();
+        const [byIp, byIpAndEmail, byEmail] = await Promise.all([
           loginIpRateLimit.limit(`login:ip:${ip}`),
-          loginEmailRateLimit.limit(`login:email:${email.toLowerCase()}`),
+          loginIpEmailRateLimit.limit(`login:ip-email:${ip}:${address}`),
+          loginEmailRateLimit.limit(`login:email:${address}`),
         ]);
-        if (!byIp.success || !byEmail.success) throw new RateLimited();
+        if (!byIp.success || !byIpAndEmail.success || !byEmail.success) throw new RateLimited();
 
         // 1. Database user (production path)
         try {
@@ -88,7 +91,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           /* DB not configured — fall through to env admin */
         }
 
-        // 2. Env-configured admin (works without a database):
+        // 2. Env-configured admin (works without a database). Still open
+        //    beside a database admin: closing it is safe only once the
+        //    production users table is known to hold the real admin.
         //    ADMIN_EMAIL + ADMIN_PASSWORD_HASH_B64 (base64 of the bcrypt
         //    hash — bcrypt's "$" chars get mangled by env interpolation,
         //    so the hash is stored encoded) in .env.local
@@ -120,9 +125,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // sent failed logins to a 404.
     signIn: "/admin/login",
   },
+  /* Twelve hours, renewed while the panel is in use. A JWT session cannot
+     be revoked one by one, so a stolen cookie was good for a week; changing
+     AUTH_SECRET is the way to sign everyone out at once. */
   session: {
     strategy: "jwt",
-    maxAge: 7 * 24 * 60 * 60, // 7 days
+    maxAge: 12 * 60 * 60,
+    updateAge: 60 * 60,
   },
   callbacks: {
     async jwt({ token, user }) {
