@@ -43,7 +43,11 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
     setOpenId(next);
     if (next && !m.read) {
       start(async () => {
-        await setMessageReadAction(m.id, true);
+        const res = await setMessageReadAction(m.id, true);
+        if (!res.ok) {
+          toast({ title: res.error, variant: "error" });
+          return;
+        }
         router.refresh();
       });
     }
@@ -169,7 +173,11 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                           className="panel-btn panel-btn-ghost !py-1.5 text-xs"
                           onClick={() =>
                             start(async () => {
-                              await setMessageReadAction(m.id, !m.read);
+                              const res = await setMessageReadAction(m.id, !m.read);
+                              if (!res.ok) {
+                                toast({ title: res.error, variant: "error" });
+                                return;
+                              }
                               router.refresh();
                             })
                           }
@@ -182,7 +190,11 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                               className="panel-btn panel-btn-danger !py-1.5 text-xs"
                               onClick={() =>
                                 start(async () => {
-                                  await deleteMessageAction(m.id);
+                                  const res = await deleteMessageAction(m.id);
+                                  if (!res.ok) {
+                                    toast({ title: res.error, variant: "error" });
+                                    return;
+                                  }
                                   setConfirmId(null);
                                   toast({
                                     title: "Message deleted",

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { BLOB_HOST } from "./src/lib/blob-host";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -20,7 +21,6 @@ const RECAPTCHA_FRAME = "https://www.google.com/recaptcha/ https://recaptcha.goo
  * *.public.blob.vercel-storage.com let anyone route any Blob customer's
  * images through this site's optimizer (and its quota). R2 was never used.
  */
-const BLOB_HOST = process.env.BLOB_STORE_HOST ?? "bnntde086vfykg7b.public.blob.vercel-storage.com";
 const MEDIA_HOSTS = `https://${BLOB_HOST}`;
 
 /**

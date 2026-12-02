@@ -233,7 +233,11 @@ export function ArticlesTable({ rows }: { rows: ArticleRow[] }) {
                               className="panel-btn panel-btn-danger !px-2 !py-1 text-xs"
                               onClick={() =>
                                 start(async () => {
-                                  await deleteArticleAction(a.id);
+                                  const res = await deleteArticleAction(a.id);
+                                  if (!res.ok) {
+                                    toast({ title: res.error, variant: "error" });
+                                    return;
+                                  }
                                   setConfirmId(null);
                                   toast({ title: "Article deleted", variant: "success" });
                                   router.refresh();

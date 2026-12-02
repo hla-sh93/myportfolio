@@ -9,37 +9,16 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { projectInputSchema } from "@/lib/admin-schemas";
 import {
   deleteProjectAction,
   saveProjectAction,
   type ProjectInput,
 } from "@/app/admin/actions";
 
-const projectSchema = z.object({
-  slug: z
-    .string()
-    .min(1, "Required")
-    .regex(/^[a-z0-9-]+$/, "Lowercase letters, numbers and dashes only"),
-  titleEn: z.string().min(1, "Required"),
-  titleAr: z.string().min(1, "Required"),
-  descEn: z.string().min(1, "Required"),
-  descAr: z.string().min(1, "Required"),
-  // The case study under the summary. Markdown, and optional — a project can
-  // ship with a summary alone and gain its detail later.
-  bodyEn: z.string(),
-  bodyAr: z.string(),
-  category: z.enum(["VIDEOS", "GRAPHIC_DESIGN", "UIUX", "WEBSITES"]),
-  tags: z.string(),
-  coverImage: z.string().min(1, "Required"),
-  client: z.string(),
-  role: z.string(),
-  links: z.string(),
-  tools: z.string(),
-  year: z.string(),
-  featured: z.boolean(),
-  published: z.boolean(),
-  mediaUrls: z.string(),
-});
+/* The server's own rules (src/lib/admin-schemas.ts), so the form refuses
+   exactly what the action would and says it the same way. */
+const projectSchema = projectInputSchema.omit({ id: true, mediaMeta: true, coverBlurDataUrl: true });
 
 type ProjectFormData = z.infer<typeof projectSchema>;
 
@@ -99,7 +78,7 @@ export function EditProjectForm({
   const cover = watch("coverImage");
   const mediaUrls = watch("mediaUrls");
 
-  const linkRows: LinkRow[] = watch("links")
+  const linkRows: LinkRow[] = (watch("links") ?? "")
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean)
@@ -140,7 +119,8 @@ export function EditProjectForm({
   const onDelete = async () => {
     if (!projectId) return;
     if (!confirm("Delete this project? This cannot be undone.")) return;
-    await deleteProjectAction(projectId);
+    const res = await deleteProjectAction(projectId);
+    if (!res.ok) return setServerError(res.error);
     router.push("/admin/projects");
     router.refresh();
   };

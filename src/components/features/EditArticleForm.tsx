@@ -8,27 +8,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { articleInputSchema } from "@/lib/admin-schemas";
 import {
   deleteArticleAction,
   saveArticleAction,
   type ArticleInput,
 } from "@/app/admin/actions";
 
-const articleSchema = z.object({
-  slug: z
-    .string()
-    .min(1, "Required")
-    .regex(/^[a-z0-9-]+$/, "Lowercase letters, numbers and dashes only"),
-  titleEn: z.string().min(1, "Required"),
-  titleAr: z.string().min(1, "Required"),
-  excerptEn: z.string().min(1, "Required"),
-  excerptAr: z.string().min(1, "Required"),
-  bodyEn: z.string(),
-  bodyAr: z.string(),
-  coverImage: z.string(),
-  tags: z.string(),
-  published: z.boolean(),
-});
+/* The server's own rules (src/lib/admin-schemas.ts). */
+const articleSchema = articleInputSchema.omit({ id: true });
 
 type ArticleFormData = z.infer<typeof articleSchema>;
 
@@ -71,7 +59,11 @@ export function EditArticleForm({
   const onSubmit = async (data: ArticleFormData) => {
     setServerError("");
     try {
-      await saveArticleAction({ ...data, id: articleId } as ArticleInput);
+      const res = await saveArticleAction({ ...data, id: articleId } as ArticleInput);
+      if (!res.ok) {
+        setServerError(res.error);
+        return;
+      }
       router.push("/admin/blog");
       router.refresh();
     } catch {
@@ -82,7 +74,8 @@ export function EditArticleForm({
   const onDelete = async () => {
     if (!articleId) return;
     if (!confirm("Delete this article? This cannot be undone.")) return;
-    await deleteArticleAction(articleId);
+    const res = await deleteArticleAction(articleId);
+    if (!res.ok) return setServerError(res.error);
     router.push("/admin/blog");
     router.refresh();
   };

@@ -64,7 +64,11 @@ export function CertificatesEditor({ initial }: { initial: StoredCertificate[] }
       return;
     }
     start(async () => {
-      await saveCertificateAction(draft);
+      const res = await saveCertificateAction(draft);
+      if (!res.ok) {
+        toast({ title: res.error, variant: "error" });
+        return;
+      }
       setDraft(null);
       toast({ title: "Certificate saved", variant: "success" });
       router.refresh();
@@ -73,7 +77,11 @@ export function CertificatesEditor({ initial }: { initial: StoredCertificate[] }
 
   const remove = (id: string) => {
     start(async () => {
-      await deleteCertificateAction(id);
+      const res = await deleteCertificateAction(id);
+      if (!res.ok) {
+        toast({ title: res.error, variant: "error" });
+        return;
+      }
       setConfirmId(null);
       toast({ title: "Certificate deleted", variant: "success" });
       router.refresh();

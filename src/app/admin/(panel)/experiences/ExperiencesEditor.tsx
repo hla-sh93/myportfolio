@@ -155,7 +155,11 @@ function Row({
                 className="panel-btn panel-btn-danger !px-2 !py-1 text-xs"
                 onClick={() =>
                   start(async () => {
-                    await deleteExperienceAction(exp.id);
+                    const res = await deleteExperienceAction(exp.id);
+                    if (!res.ok) {
+                      toast({ title: res.error, variant: "error" });
+                      return;
+                    }
                     toast({ title: "Experience deleted", variant: "success" });
                     onDone();
                   })
@@ -213,7 +217,11 @@ function Row({
               disabled={pending || (!dirty && !isNew)}
               onClick={() =>
                 start(async () => {
-                  await saveExperienceAction(form);
+                  const res = await saveExperienceAction(form);
+                  if (!res.ok) {
+                    toast({ title: res.error, variant: "error" });
+                    return;
+                  }
                   toast({ title: "Experience saved", variant: "success" });
                   onDone();
                 })
@@ -230,6 +238,7 @@ function Row({
 
 export function ExperiencesEditor({ initial }: { initial: StoredExperience[] }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [adding, setAdding] = useState(false);
   const [, start] = useTransition();
 
@@ -245,8 +254,9 @@ export function ExperiencesEditor({ initial }: { initial: StoredExperience[] }) 
     const b = initial[index + dir];
     if (!a || !b) return;
     start(async () => {
-      await saveExperienceAction({ ...a, order: b.order });
-      await saveExperienceAction({ ...b, order: a.order });
+      const first = await saveExperienceAction({ ...a, order: b.order });
+      const second = first.ok ? await saveExperienceAction({ ...b, order: a.order }) : first;
+      if (!second.ok) toast({ title: second.error, variant: "error" });
       router.refresh();
     });
   };
