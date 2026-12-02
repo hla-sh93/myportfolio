@@ -50,7 +50,11 @@ export function ContactForm() {
       }).omit({ recaptchaToken: true }),
     [tv]
   );
-  const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
+  // Not rendered, so reading the document on the client's first render
+  // cannot cause a hydration mismatch.
+  const [recaptchaLoaded, setRecaptchaLoaded] = useState(
+    () => typeof document !== "undefined" && !!document.querySelector('script[src*="recaptcha/api.js"]')
+  );
   const [recaptchaFailed, setRecaptchaFailed] = useState(false);
 
   const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
@@ -75,11 +79,8 @@ export function ContactForm() {
   useEffect(() => {
     if (!siteKey) return;
     
-    // Check if script already exists to avoid duplicates
-    if (document.querySelector('script[src*="recaptcha/api.js"]')) {
-      setRecaptchaLoaded(true);
-      return;
-    }
+    // Already on the page (another visit to this form): nothing to load.
+    if (document.querySelector('script[src*="recaptcha/api.js"]')) return;
 
     const script = document.createElement("script");
     script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;

@@ -83,17 +83,23 @@ export function RouteProgress() {
     };
   }, []);
 
-  // The new route committed — snap to full, then fade out.
+  // The new route committed — snap to full. Adjusted during render (React's
+  // pattern for state that follows a prop), not in an effect, so the bar
+  // does not render once more at its old width.
+  const [committedPath, setCommittedPath] = useState(pathname);
+  if (pathname !== committedPath) {
+    setCommittedPath(pathname);
+    if (active) setProgress(1);
+  }
+
+  // At full: drop the creep timers, then fade out.
   useEffect(() => {
-    if (!active) return;
+    if (!active || progress !== 1) return;
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    setProgress(1);
     const done = setTimeout(() => setActive(false), 280);
     return () => clearTimeout(done);
-    // Intentionally keyed on pathname only: it changes exactly once per commit.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [active, progress]);
 
   return (
     <div

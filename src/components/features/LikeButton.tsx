@@ -5,7 +5,13 @@ import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+/** Another tab liking the same piece updates this one. */
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
 
 interface LikeButtonProps {
   /** Content slug — counters are keyed by (type, slug) */
@@ -28,13 +34,18 @@ export function LikeButton({
   className,
 }: LikeButtonProps) {
   const t = useTranslations("a11y");
-  const [liked, setLiked] = useState(false);
+  const key = `liked:${type}:${slug}`;
+  // What this browser remembers (false on the server and before hydration),
+  // and, once the visitor clicks, what they just chose.
+  const remembered = useSyncExternalStore(
+    subscribeToStorage,
+    () => readStorage("local", key) !== null,
+    () => false
+  );
+  const [choice, setLiked] = useState<boolean | null>(null);
+  const liked = choice ?? remembered;
   const [count, setCount] = useState(initialCount);
   const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (readStorage("local", `liked:${type}:${slug}`)) setLiked(true);
-  }, [type, slug]);
 
   const toggleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -62,8 +73,8 @@ export function LikeButton({
       setCount(data.likes);
       // A failed write (blocked storage) must not roll the like back: the
       // server already counted it, and a second click would count it twice.
-      if (!prevLiked) writeStorage("local", `liked:${type}:${slug}`, "1");
-      else removeStorage("local", `liked:${type}:${slug}`);
+      if (!prevLiked) writeStorage("local", key, "1");
+      else removeStorage("local", key);
     } catch {
       setLiked(prevLiked);
       setCount(prevCount);
@@ -120,7 +131,8 @@ export function LikeButton({
     <button
       onClick={toggleLike}
       disabled={loading}
-      aria-label={liked ? "Unlike" : "Like"}
+      aria-label={liked ? t("unlike") : t("like")}
+      aria-pressed={liked}
       className={cn(
         "group/like flex cursor-pointer items-center justify-center gap-2 rounded-full border px-4 py-2 transition-colors",
         "border-border bg-surface/60 backdrop-blur-md hover:border-accent/40",
