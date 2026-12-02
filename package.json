@@ -16,7 +16,8 @@
     "postinstall": "prisma generate",
     "share:work": "node scripts/build-share-cards.mjs",
     "share:pages": "node scripts/build-page-share-cards.mjs",
-    "share": "npm run share:work && npm run share:pages"
+    "share": "npm run share:work && npm run share:pages",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -26,6 +27,7 @@
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.36.3",
     "@vercel/blob": "^2.9.0",
+    "@vercel/speed-insights": "2.1.1",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
@@ -55,6 +57,7 @@
   },
   "devDependencies": {
     "@ffprobe-installer/ffprobe": "^2.1.2",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4",
     "@tailwindcss/typography": "^0.5.20",
     "@types/bcryptjs": "^2.4.6",

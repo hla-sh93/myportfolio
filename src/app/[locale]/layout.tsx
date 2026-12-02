@@ -21,6 +21,7 @@ import { IntroLoader } from "@/components/ui/IntroLoader";
 import { RouteProgress } from "@/components/ui/RouteProgress";
 import "../globals.css";
 import { SITE_URL } from "@/lib/site-url";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 /* ─── Fonts ───
    None of them is preloaded. A preload is emitted for every face declared
@@ -163,6 +164,10 @@ export default async function LocaleLayout({
         </a>
         <JsonLd data={personSchema(locale)} />
         <JsonLd data={websiteSchema(locale)} />
+        {/* Real-visitor Core Web Vitals. Opt-in: the script exists only once
+            Speed Insights is enabled for the project in Vercel, so it is
+            rendered only when ENABLE_SPEED_INSIGHTS=1 says so. */}
+        {process.env.ENABLE_SPEED_INSIGHTS === "1" && <SpeedInsights />}
         <NextIntlClientProvider messages={messages}>
           <MotionProvider>
           <ThemeProvider>

@@ -57,13 +57,19 @@ Opens at `localhost:3000` → redirects to `/ar`.
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits (in-memory without them) |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Contact-form spam check |
 | `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL` | Email on each new contact message (optional) |
+| `ENABLE_SPEED_INSIGHTS` | `1` after enabling Speed Insights in Vercel |
 | `REVALIDATE_TOKEN` | Cache flush from `scripts/` |
 
 ### Checks
 
-`npm run typecheck`, `npm run lint` and `npm run build` are what CI runs on
-every push and pull request (`.github/workflows/ci.yml`), plus `npm audit`
-for production dependencies at high severity.
+`npm run typecheck`, `npm run lint`, `npm run build` and `npm run test:e2e`
+(Playwright smoke tests against the production build, phone and desktop)
+are what CI runs on every push and pull request (`.github/workflows/ci.yml`),
+plus `npm audit` for production dependencies.
+
+Locally, after a build: `npx playwright install chromium` once, then
+`npm run test:e2e`. A machine with Chromium already installed can point
+`PLAYWRIGHT_CHROMIUM` at it instead.
 
 ### Flushing the cache after a script
 
