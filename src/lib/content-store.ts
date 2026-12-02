@@ -368,6 +368,25 @@ const toMessage = (m: MessageRow): StoredMessage => ({
   createdAt: iso(m.createdAt),
 });
 
+/**
+ * What the database already holds, by id and slug, straight from the
+ * database: no cache and no file fallback, so the repo import can tell new
+ * entries from existing ones. Throws when no database is configured, since
+ * there is then nothing to import into.
+ */
+export async function listDatabaseKeys(): Promise<{
+  projects: { id: string; slug: string }[];
+  articles: { id: string; slug: string }[];
+}> {
+  if (!dbConfigured()) throw new Error("No database is configured (DATABASE_URL is empty)");
+  const select = { id: true, slug: true } as const;
+  const [projects, articles] = await Promise.all([
+    db.project.findMany({ select }),
+    db.article.findMany({ select }),
+  ]);
+  return { projects, articles };
+}
+
 /* ── projects ─────────────────────────────────────────────────────────── */
 
 async function readStoredProjects(): Promise<StoredProject[]> {
@@ -434,7 +453,16 @@ function withLinks(p: StoredProject): StoredProject {
   return p.links ? p : { ...p, links: toLinks(undefined, p.liveUrl) };
 }
 
-export async function upsertProject(project: StoredProject) {
+/**
+ * `keepOtherMedia` leaves gallery items that are not in `media` alone. The
+ * edit form sends the whole gallery, so it removes what was dropped; the
+ * repo import sends only the repo's pictures and must not delete the ones
+ * added in the panel.
+ */
+export async function upsertProject(
+  project: StoredProject,
+  { keepOtherMedia = false }: { keepOtherMedia?: boolean } = {}
+) {
   const { media, ...rest } = project;
   const row = {
     slug: rest.slug,
@@ -474,7 +502,7 @@ export async function upsertProject(project: StoredProject) {
       await db.media.upsert({ where: { id: m.id }, create: row, update: row });
     }
     const keep = media.map((m) => m.id);
-    await db.media.deleteMany({
+    if (!keepOtherMedia) await db.media.deleteMany({
       where: { projectId: project.id, id: { notIn: keep.length ? keep : ["-"] } },
     });
     return;

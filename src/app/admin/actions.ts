@@ -35,7 +35,7 @@ import {
   upsertProject,
 } from "@/lib/content-store";
 import { readMinutes } from "@/lib/content";
-import { syncContentFromBundle } from "@/lib/content-sync";
+import { syncContentFromBundle, type SyncMode, type SyncReport } from "@/lib/content-sync";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -66,11 +66,24 @@ export async function signOutAction() {
  * Runs here rather than from a local script because the database is only
  * reachable from the deployment. Upsert only — nothing is removed.
  */
-export async function syncContentAction() {
+/**
+ * Returns the failure instead of throwing it: a production build replaces a
+ * thrown message with an opaque digest, and "no database configured" is
+ * exactly what the admin needs to read.
+ */
+export async function syncContentAction(
+  mode: SyncMode = "missing"
+): Promise<{ report: SyncReport } | { error: string }> {
   await requireAdmin();
-  const report = await syncContentFromBundle();
-  revalidateAll();
-  return report;
+  if (mode !== "missing" && mode !== "overwrite") return { error: "Unknown import mode" };
+  try {
+    const report = await syncContentFromBundle(mode);
+    revalidateAll();
+    return { report };
+  } catch (e) {
+    console.error("[sync] import failed", e);
+    return { error: e instanceof Error ? e.message : "Import failed" };
+  }
 }
 
 /* ── projects ─────────────────────────────────────────────────────────── */
