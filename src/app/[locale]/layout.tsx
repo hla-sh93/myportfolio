@@ -20,6 +20,7 @@ import { CursorRing } from "@/components/ui/CursorRing";
 import { IntroLoader } from "@/components/ui/IntroLoader";
 import { RouteProgress } from "@/components/ui/RouteProgress";
 import "../globals.css";
+import { SITE_URL } from "@/lib/site-url";
 
 /* ─── Fonts ───
    None of them is preloaded. A preload is emitted for every face declared
@@ -77,7 +78,7 @@ export async function generateMetadata({
       template: `%s | ${t("siteName")}`,
     },
     description: t("description"),
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+    metadataBase: new URL(SITE_URL),
     alternates: {
       canonical: `/${locale}`,
       languages: {

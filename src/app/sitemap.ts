@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getPublicProjects, getPublicArticles } from "@/lib/content";
+import { SITE_URL } from "@/lib/site-url";
 
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const BASE = SITE_URL;
 const LOCALES = ["ar", "en"] as const;
 
 /** One entry per (locale, path) with hreflang alternates — Arabic is the

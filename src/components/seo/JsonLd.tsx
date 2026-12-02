@@ -1,4 +1,6 @@
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+import { SITE_URL } from "@/lib/site-url";
+
+const BASE = SITE_URL;
 
 /** A cover may live on Blob storage already; only a path gets the site prefix. */
 const absolute = (url: string) => (url.startsWith("/") ? `${BASE}${url}` : url);

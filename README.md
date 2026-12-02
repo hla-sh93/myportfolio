@@ -43,6 +43,27 @@ npx prisma db push && npm run dev
 
 Opens at `localhost:3000` → redirects to `/ar`.
 
+### Environment
+
+`.env.example` lists every variable with a comment. In short:
+
+| Variable | Needed for |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, JSON-LD. Falls back to the Vercel production domain, then localhost |
+| `DATABASE_URL` | Postgres (Neon). Without it, content lives in `data/*.json` (local only) |
+| `AUTH_SECRET` | Signing admin sessions |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64` | Bootstrap admin login (`node scripts/set-admin-password.mjs`) |
+| `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_HOST` | Image uploads and the one allowed Blob store |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits (in-memory without them) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Contact-form spam check |
+| `REVALIDATE_TOKEN` | Cache flush from `scripts/` |
+
+### Checks
+
+`npm run typecheck`, `npm run lint` and `npm run build` are what CI runs on
+every push and pull request (`.github/workflows/ci.yml`), plus `npm audit`
+for production dependencies at high severity.
+
 ### Flushing the cache after a script
 
 Content reads are cached under the `content` tag for an hour, and the admin
