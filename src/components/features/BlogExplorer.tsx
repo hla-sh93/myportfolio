@@ -111,7 +111,7 @@ export function BlogExplorer({
                   delay: index * 0.03,
                 }}
               >
-                <BlogCard article={article} index={index} titleAs="h2" />
+                <BlogCard article={article} titleAs="h2" />
               </motion.div>
             ))}
           </AnimatePresence>

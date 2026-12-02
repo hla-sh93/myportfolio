@@ -5,7 +5,6 @@ import { blogCategoryLabel } from "@/lib/blog-categories";
 import type { ArticleCardData } from "@/types";
 import { format } from "date-fns";
 import { arSA, enUS } from "date-fns/locale";
-import { motion } from "framer-motion";
 import { ArrowUpRight, Clock, Eye } from "lucide-react";
 import { formatNumber, siteDay } from "@/lib/format";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,7 +12,6 @@ import Image from "next/image";
 
 interface BlogCardProps {
   article: ArticleCardData;
-  index?: number;
   /** h2 when the card sits directly under the page H1 (the blog index). */
   titleAs?: "h2" | "h3";
 }
@@ -27,7 +25,7 @@ interface BlogCardProps {
  * — no underline: a rule under Arabic type crowds the descenders and reads
  * as a mistake.
  */
-export function BlogCard({ article, index = 0, titleAs: TitleTag = "h3" }: BlogCardProps) {
+export function BlogCard({ article, titleAs: TitleTag = "h3" }: BlogCardProps) {
   const locale = useLocale();
   const t = useTranslations("blog");
   const isRtl = locale === "ar";
@@ -44,12 +42,11 @@ export function BlogCard({ article, index = 0, titleAs: TitleTag = "h3" }: BlogC
     : "";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.06, 0.4) }}
-      className="h-full"
-    >
+    // No entrance of its own: a framer-motion initial={{opacity:0}} is
+    // server-rendered as opacity:0 and stayed invisible until hydration on
+    // the tag pages. The caller animates the wrapper (BlogExplorer's layout
+    // springs, the tag page's CSS .rise-in), so nothing waits for JS.
+    <div className="h-full">
       <Link
         href={`/blog/${article.slug}`}
         className="group block h-full rounded-[30px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -108,6 +105,6 @@ export function BlogCard({ article, index = 0, titleAs: TitleTag = "h3" }: BlogC
           </div>
         </article>
       </Link>
-    </motion.div>
+    </div>
   );
 }

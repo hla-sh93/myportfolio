@@ -93,7 +93,13 @@ export default async function BlogTagPage({ params }: { params: Promise<{ locale
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {articles.map((article, index) => (
-            <BlogCard key={article.id} article={article} index={index} />
+            <div
+              key={article.id}
+              className="rise-in h-full"
+              style={{ animationDelay: `${Math.min(index * 60, 400)}ms` }}
+            >
+              <BlogCard article={article} />
+            </div>
           ))}
         </div>
       </div>

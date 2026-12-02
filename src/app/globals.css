@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* dark: follows the theme toggle (next-themes puts .dark on <html>), not the
+   OS setting, which is Tailwind v4's default. Without this, dark:prose-invert
+   on a light-themed page in a dark OS painted pale text on a white page. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ─── Design Tokens ─── */
 :root {
   /* Accent — "Fluent": indigo into sky blue on deep navy.
