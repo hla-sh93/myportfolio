@@ -118,7 +118,7 @@ export function CTABannerSkeleton({ contained = false }: { contained?: boolean }
   if (contained) {
     return (
       <section className="relative py-16 md:py-24" aria-hidden>
-        <div className="rounded-[30px] bg-[#120409] px-7 py-12 md:px-12 md:py-16 [--text-primary:#ffffff]">
+        <div className="rounded-[30px] bg-accent-deep px-7 py-12 md:px-12 md:py-16 [--text-primary:#ffffff]">
           {inner}
         </div>
       </section>
@@ -127,7 +127,7 @@ export function CTABannerSkeleton({ contained = false }: { contained?: boolean }
 
   return (
     <section
-      className="bg-[#120409] py-28 md:py-40 [--text-primary:#ffffff]"
+      className="bg-accent-deep py-28 md:py-40 [--text-primary:#ffffff]"
       aria-hidden
     >
       <div className="mx-auto max-w-[1400px] px-6 lg:px-10">{inner}</div>

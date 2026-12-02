@@ -39,9 +39,9 @@ const PAGES = {
   contact: { ar: [ar.contact.title, ar.contact.subtitle], en: [en.contact.title, en.contact.subtitle] },
 };
 
-const GROUND = "#120409";
-const ACCENT = "#B91942";
-const ACCENT_SOFT = "#E64A6E";
+const GROUND = "#081120";
+const ACCENT = "#5B5BF0";
+const ACCENT_SOFT = "#38D6F5";
 
 function cardHtml(locale, title, label) {
   const rtl = locale === "ar";

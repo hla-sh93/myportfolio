@@ -12,7 +12,7 @@ interface StatsProps {
 export function Stats({ stats }: StatsProps) {
   return (
     <section className="relative border-y border-border py-16 md:py-20">
-      {/* faint wine wash behind the strip */}
+      {/* faint accent wash behind the strip */}
       <div
         aria-hidden
         className="glow-accent pointer-events-none absolute inset-0 opacity-40"

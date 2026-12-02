@@ -23,7 +23,7 @@ interface BlogCardProps {
  *
  * The cover sits inside the card with its own inset radius, the tag and date
  * share one quiet meta line, and the footer carries reading time / views next
- * to the arrow. Hover warms the whole card to burgundy (border, title, arrow)
+ * to the arrow. Hover warms the whole card to the accent (border, title, arrow)
  * — no underline: a rule under Arabic type crowds the descenders and reads
  * as a mistake.
  */

@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 /**
  * The closing invitation, in two shapes:
  *
- *  full (default) — a full-bleed wine room that ends the inner pages.
+ *  full (default) — a full-bleed navy room that ends the inner pages.
  *  contained      — a rounded card that sits inside the home page's content
  *                   column, so it keeps the same rhythm as the sections above
  *                   it instead of breaking out of the layout.
@@ -23,7 +23,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
       viewport={{ once: true, margin: "-100px" }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
     >
-      <span className="chip-label !border-white/25 !text-white [--accent:#E64A6E]">
+      <span className="chip-label !border-white/25 !text-white [--accent:#38D6F5]">
         {t("label")}
       </span>
 
@@ -44,7 +44,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
             }}
           >
             {t("heading")}
-            <span className="text-[#E64A6E]">.</span>
+            <span className="text-[#38D6F5]">.</span>
           </h2>
           <p
             className={`mt-5 max-w-xl leading-relaxed text-white/70 ${
@@ -60,7 +60,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
                 edge. The hover now only changes colour. */}
             <Link
               href="/contact"
-              className={`shine group flex items-center gap-2.5 rounded-full bg-white font-bold text-[#120409] transition-colors duration-300 hover:bg-[#E64A6E] hover:text-white ${
+              className={`shine group flex items-center gap-2.5 rounded-full bg-white font-bold text-accent-deep transition-colors duration-300 hover:bg-[#5B5BF0] hover:text-white ${
                 contained ? "px-7 py-3.5 text-sm" : "px-9 py-4.5 text-base"
               }`}
             >
@@ -84,7 +84,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
 
         {/* Direct line — quiet, factual */}
         <div
-          className={`shrink-0 border-s-2 border-[#E64A6E]/40 ps-5 text-sm leading-relaxed text-white/50 ${
+          className={`shrink-0 border-s-2 border-[#38D6F5]/40 ps-5 text-sm leading-relaxed text-white/50 ${
             contained ? "mt-10" : ""
           }`}
         >
@@ -107,8 +107,8 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
     <>
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="bg-grid absolute inset-0 opacity-[0.35] [--border:rgba(255,255,255,0.06)]" />
-        <div className="ambient-blob -start-24 -top-24 h-96 w-96 bg-[var(--accent-deep)] !opacity-50" />
-        <div className="ambient-blob -bottom-32 -end-16 h-80 w-80 bg-[#B91942] !opacity-30 [animation-delay:-9s]" />
+        <div className="ambient-blob -start-24 -top-24 h-96 w-96 bg-[#5B5BF0] !opacity-40" />
+        <div className="ambient-blob -bottom-32 -end-16 h-80 w-80 bg-[#38D6F5] !opacity-25 [animation-delay:-9s]" />
       </div>
       <span
         aria-hidden
@@ -124,7 +124,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
   if (contained) {
     return (
       <section className="relative py-16 md:py-24">
-        <div className="relative isolate overflow-hidden rounded-[30px] bg-[#120409] px-7 py-12 md:px-12 md:py-16">
+        <div className="relative isolate overflow-hidden rounded-[30px] bg-accent-deep px-7 py-12 md:px-12 md:py-16">
           {backdrop}
           <div className="relative z-10">{Body}</div>
         </div>
@@ -133,7 +133,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
   }
 
   return (
-    <section className="relative isolate overflow-hidden bg-[#120409] py-28 md:py-40">
+    <section className="relative isolate overflow-hidden bg-accent-deep py-28 md:py-40">
       {backdrop}
       <div className="relative z-10 mx-auto max-w-[1400px] px-6 lg:px-10">
         {Body}

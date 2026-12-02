@@ -127,7 +127,7 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Ambient wine glow bleeding from the bottom edge */}
+      {/* Ambient accent glow bleeding from the bottom edge */}
       <div
         aria-hidden
         className="glow-accent pointer-events-none absolute -bottom-40 start-1/2 h-80 w-[120%] -translate-x-1/2 opacity-60 rtl:translate-x-1/2"

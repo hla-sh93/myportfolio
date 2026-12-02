@@ -3,42 +3,48 @@
 
 /* ─── Design Tokens ─── */
 :root {
-  /* Accent — Burgundy / Wine Crimson (sampled from brand cover) */
-  --accent: #B91942;
-  --accent-hover: #9E1338;
-  /* Accent as text. The fill is fine as text on the light ground (6.0:1); the
-     dark theme needs a lighter one, see below. */
-  --accent-text: #B91942;
-  --accent-deep: #6D061F;
-  --accent-light: rgba(185, 25, 66, 0.08);
-  --accent-glow: rgba(185, 25, 66, 0.28);
+  /* Accent — "Fluent": indigo into sky blue on deep navy.
+     --accent is the fill (white text on it clears 6:1); --accent-2 is the
+     second hue, used only in gradients, glows and large display type. */
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-text: #4338CA; /* 7.9:1 on white */
+  --accent-2: #0EA5E9;
+  /* The always-dark ground of the closing banner and share cards. */
+  --accent-deep: #0E1A3A;
+  --accent-light: rgba(79, 70, 229, 0.09);
+  --accent-glow: rgba(79, 70, 229, 0.24);
+  /* Heading gradient: both ends clear 3:1 as large text on the ground. */
+  --grad-text: linear-gradient(110deg, #4F46E5 10%, #0284C7 90%);
+  /* Button gradient: ends in a deep blue, not cyan, so white text stays
+     above 5.9:1 across the whole fill. */
+  --grad-fill: linear-gradient(110deg, #4F46E5, #0369A1);
 
-  /* Light Mode Surfaces (warm off-white to match the wine accent) */
-  --background: #FAF7F6;
-  --foreground: #1C1416;
+  /* Light Mode Surfaces (cool off-white under the navy text) */
+  --background: #F5F8FC;
+  --foreground: #0B1530;
   --surface: #FFFFFF;
   --surface-elevated: rgba(255, 255, 255, 0.72);
-  --surface-acrylic: rgba(250, 247, 246, 0.85);
+  --surface-acrylic: rgba(245, 248, 252, 0.85);
 
   /* Text */
-  --text-primary: #1C1416;
-  --text-secondary: #6E6367;
-  /* Was #9C9095: 2.9:1 on the ground, under the 4.5:1 that body-size text
-     needs, and it set real text — timeline roles, captions, card metadata. */
-  --text-tertiary: #766B6F;
+  --text-primary: #0B1530;
+  --text-secondary: #4A5874;
+  /* Real text (timeline roles, captions, card metadata) — 5.0:1. */
+  --text-tertiary: #5E6B86;
   /* Form errors. Tailwind's red-400 was 2.6:1 here. */
   --danger: #C81E1E;
 
   /* Borders — strong enough to read on the warm-white base (light-mode
      cards were near-invisible at 0.08) */
-  --border: rgba(28, 20, 22, 0.12);
-  --border-strong: rgba(28, 20, 22, 0.22);
-  --border-focus: rgba(185, 25, 66, 0.5);
+  --border: rgba(11, 21, 48, 0.12);
+  --border-strong: rgba(11, 21, 48, 0.22);
+  --border-focus: rgba(79, 70, 229, 0.5);
 
   /* Glass */
   --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(28, 20, 22, 0.12);
-  --glass-shadow: 0 10px 34px rgba(28, 20, 22, 0.1);
+  --glass-border: rgba(11, 21, 48, 0.12);
+  --glass-shadow: 0 10px 34px rgba(11, 21, 48, 0.1);
   --glass-blur: 20px;
 
   /* Mica (Windows 11) */
@@ -78,35 +84,34 @@
   --cat-websites-border: rgba(96, 165, 250, 0.2);
 }
 
-/* ─── Dark Mode — studio black with wine glow (the brand cover look) ─── */
+/* ─── Dark Mode — deep navy with an indigo-to-cyan glow ─── */
 .dark {
-  --background: #070607;
-  --foreground: #F7F4F5;
-  --surface: #141013;
-  --surface-elevated: rgba(24, 18, 21, 0.72);
-  --surface-acrylic: rgba(12, 10, 11, 0.88);
+  --background: #081120;
+  --foreground: #F1F6FF;
+  --surface: #0F1B30;
+  --surface-elevated: rgba(15, 27, 48, 0.72);
+  --surface-acrylic: rgba(8, 17, 32, 0.88);
 
-  --accent: #D62049;
-  /* Hover darkens, as in the light theme: the lighter #E64A6E left white
-     button text at 3.8:1. */
-  --accent-hover: #B8163F;
-  /* #D62049 is 4.0:1 as small text on the dark ground; this reads at 5.4:1
-     and is the same hue, one step lighter. Fills keep --accent. */
-  --accent-text: #E64A6E;
-  --accent-deep: #6D061F;
-  --accent-light: rgba(214, 32, 73, 0.14);
-  --accent-glow: rgba(214, 32, 73, 0.32);
+  --accent: #5B5BF0; /* white text 5.0:1 */
+  --accent-hover: #4848DC; /* darkens, as in the light theme: 6.5:1 */
+  --accent-text: #7CCBFF; /* 10.7:1 on the ground */
+  --accent-2: #38D6F5;
+  --accent-deep: #0B1730;
+  --accent-light: rgba(91, 91, 240, 0.16);
+  --accent-glow: rgba(91, 91, 240, 0.36);
+  --grad-text: linear-gradient(110deg, #8B8BFF 10%, #38D6F5 90%);
+  --grad-fill: linear-gradient(110deg, #5B5BF0, #0B72B5);
 
-  --text-primary: #F7F4F5;
-  --text-secondary: #A39A9E;
-  --text-tertiary: #8C8387; /* was #6B6266, 3.4:1 */
+  --text-primary: #F1F6FF;
+  --text-secondary: #A6B4CC;
+  --text-tertiary: #8794AD;
   --danger: #F87171;
 
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(214, 32, 73, 0.6);
+  --border-focus: rgba(91, 91, 240, 0.6);
 
-  --glass-bg: rgba(28, 28, 30, 0.72);
+  --glass-bg: rgba(15, 27, 48, 0.72);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 
@@ -131,6 +136,8 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-text: var(--accent-text);
+  --color-accent-2: var(--accent-2);
+  --color-accent-deep: var(--accent-deep);
   --color-danger: var(--danger);
   --color-accent-light: var(--accent-light);
   --color-accent-glow: var(--accent-glow);
@@ -202,11 +209,12 @@ body {
   overflow-x: hidden;
 }
 
-/* Studio backdrop: never a flat black/white — a faint wine radial at the top
-   gives every page atmospheric depth (brand cover language). */
+/* Backdrop: never flat — an indigo glow from one top corner and a sky-blue
+   one from the other give every page depth. */
 body {
   background:
-    radial-gradient(90% 48% at 50% -12%, var(--accent-light) 0%, transparent 60%),
+    radial-gradient(70% 45% at 85% -10%, var(--accent-glow) 0%, transparent 60%),
+    radial-gradient(60% 40% at 10% -5%, color-mix(in srgb, var(--accent-2) 20%, transparent) 0%, transparent 60%),
     var(--background);
 }
 
@@ -407,7 +415,7 @@ html {
 
 /* ─── Studio Layer ───
    Utilities that give the site its design-studio character:
-   blueprint grid, wine glow, outlined display type, marquee. */
+   blueprint grid, accent glow, outlined display type, marquee. */
 
 /* Fine blueprint grid (like the brand cover) */
 .bg-grid {
@@ -417,13 +425,11 @@ html {
   background-size: 56px 56px;
 }
 
-/* Soft radial wine glow — position with utility classes */
+/* Soft two-tone accent glow — position with utility classes */
 .glow-accent {
-  background: radial-gradient(
-    ellipse at center,
-    var(--accent-glow) 0%,
-    transparent 65%
-  );
+  background:
+    radial-gradient(ellipse at 30% 40%, var(--accent-glow) 0%, transparent 60%),
+    radial-gradient(ellipse at 75% 60%, color-mix(in srgb, var(--accent-2) 28%, transparent) 0%, transparent 60%);
 }
 
 /* Tool marquee — one seamless loop (content duplicated in markup) */
@@ -490,7 +496,7 @@ html {
   animation: blob-drift 18s ease-in-out infinite;
 }
 
-/* Hairline studio card: gradient surface, top-edge highlight, lift + wine glow */
+/* Hairline studio card: gradient surface, top-edge highlight, lift + accent glow */
 .card-studio {
   position: relative;
   border-radius: var(--radius-lg);
@@ -837,7 +843,7 @@ html {
   direction: ltr;
 }
 
-/* Display heading with a burgundy word:
+/* Display heading with a gradient word:
    <h2 class="title-display">… <span>accent</span></h2>
    Bold per user feedback (300 read too faint, esp. in Tajawal). */
 .title-display {
@@ -846,8 +852,17 @@ html {
   letter-spacing: -0.01em;
   color: var(--text-primary);
 }
+/* The accent line of a display heading is gradient type. The padding keeps
+   the clipped background tall enough for Arabic marks above and below the
+   line ("أ" lost its hamza without it). */
 .title-display span {
-  color: var(--accent);
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-block: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 [dir="rtl"] .title-display {
   letter-spacing: 0;
@@ -889,7 +904,7 @@ html {
   outline: none;
 }
 
-/* Drake resume timeline — thin rail + dot that warms to burgundy */
+/* Drake resume timeline — thin rail + dot that warms to the accent */
 .resume-item {
   position: relative;
   padding-inline-start: 4rem;
@@ -955,8 +970,8 @@ html {
   justify-content: center;
   gap: 0.625rem;
   border-radius: 9999px;
-  border: 2px solid var(--accent);
-  background: var(--accent);
+  border: 2px solid transparent;
+  background: var(--grad-fill) border-box;
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -971,7 +986,17 @@ html {
 }
 .btn-pill:hover {
   background: transparent;
+  border-color: var(--accent);
   color: var(--accent-text);
+}
+
+/* Solid accent pills (navbar and footer CTAs) take the same gradient; the
+   hover darkens it to the plain hover fill. */
+.bg-accent.text-white {
+  background-image: var(--grad-fill);
+}
+.bg-accent.text-white:hover {
+  background-image: none;
 }
 .btn-pill:active {
   transform: scale(0.97);
@@ -1318,7 +1343,7 @@ html[data-intro="on"] .intro-loader {
   align-items: center;
   justify-content: center;
 }
-/* wine light pooled behind the wordmark — breathes slowly so the screen is
+/* accent light pooled behind the wordmark — breathes slowly so the screen is
    never static, at zero layout cost (opacity + transform only) */
 .intro-center::before {
   content: "";

@@ -9,7 +9,7 @@ interface HomeIntroProps {
   stats: { value: number; suffix?: string; label: string }[];
 }
 
-/* Drake hero: chip → oversized light heading with a burgundy line →
+/* Drake hero: chip → oversized light heading with a gradient line →
    description → CTAs → giant accent facts.
 
    The entrance is a CSS animation (.rise-in), not framer-motion. The motion

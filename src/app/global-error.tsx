@@ -10,8 +10,8 @@
  * OS colour scheme, and both languages side by side instead of guessing one.
  */
 const css = `
-  :root { color-scheme: light dark; --bg:#FAF7F6; --fg:#1C1416; --muted:#6E6367; --accent:#B91942; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#070607; --fg:#F7F4F5; --muted:#A39A9E; --accent:#D62049; } }
+  :root { color-scheme: light dark; --bg:#F5F8FC; --fg:#0B1530; --muted:#4A5874; --accent:#4F46E5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#081120; --fg:#F1F6FF; --muted:#A6B4CC; --accent:#7CCBFF; } }
   body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
          font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; padding:24px; box-sizing:border-box; }
   main { max-width:560px; width:100%; }
@@ -20,7 +20,7 @@ const css = `
   p { color:var(--muted); line-height:1.7; margin:0 0 24px; }
   .row { display:flex; flex-wrap:wrap; gap:12px; }
   button, a { font:inherit; font-weight:600; font-size:.95rem; border-radius:999px; padding:12px 24px; cursor:pointer; text-decoration:none; }
-  button { background:#B91942; color:#fff; border:0; }
+  button { background:linear-gradient(110deg,#4F46E5,#0369A1); color:#fff; border:0; }
   a { color:var(--fg); border:1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
   button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 `;

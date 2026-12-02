@@ -22,9 +22,9 @@ const H = 630;
 const PAD = 54;
 const OUT_DIR = "public/images/share";
 
-/** The closing-banner ground, so the card sits in the same world as the site. */
-const GROUND = { r: 0x12, g: 0x04, b: 0x09 };
-const ACCENT = "#B91942";
+/** Deep navy ground, so the card sits in the same world as the site. */
+const GROUND = { r: 0x08, g: 0x11, b: 0x20 };
+const ACCENT = "#5B5BF0";
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 

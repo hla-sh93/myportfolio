@@ -9,7 +9,7 @@ interface TimelineProps {
 }
 
 /* Drake resume timeline: a thin hairline rail with dot markers that warm
-   to burgundy on hover. No cards — the type carries the structure.
+   to the accent on hover. No cards — the type carries the structure.
    Identical logic in RTL and LTR (logical properties in .resume-item). */
 export function Timeline({ entries }: TimelineProps) {
   const locale = useLocale();
