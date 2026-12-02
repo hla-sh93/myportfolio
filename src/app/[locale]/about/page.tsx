@@ -1,4 +1,5 @@
 import { ViewTracker } from "@/components/features/ViewTracker";
+import { JsonLd, profilePageSchema } from "@/components/seo/JsonLd";
 import { CertificatesGrid } from "@/components/features/CertificatesGrid";
 import { SkillsGrid } from "@/components/features/SkillsGrid";
 import { Timeline } from "@/components/features/Timeline";
@@ -21,7 +22,7 @@ export async function generateMetadata({
   return localizedPageMetadata({
     locale,
     path: "/about",
-    title: t("title"),
+    title: t("metaTitle"),
     description: t("description"),
 
     card: "about",
@@ -47,6 +48,7 @@ export default async function AboutPage({
 
   return (
     <>
+      <JsonLd data={profilePageSchema(locale)} />
       <ViewTracker type="page" slug="about" />
       {/* Page hero — editorial: giant faint backdrop word + statement */}
       <header className="relative overflow-hidden">

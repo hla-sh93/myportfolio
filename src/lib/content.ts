@@ -32,7 +32,7 @@ function reviveProject(p: StoredProject) {
     likeCount: 0,
     publishedAt: new Date(p.publishedAt),
     createdAt: new Date(p.publishedAt),
-    updatedAt: new Date(p.publishedAt),
+    updatedAt: new Date(p.updatedAt ?? p.publishedAt),
     media: p.media.map((m) => ({
       ...m,
       projectId: p.id,
@@ -59,7 +59,7 @@ function reviveArticle(a: StoredArticle) {
     views: 0,
     publishedAt: new Date(a.publishedAt),
     createdAt: new Date(a.publishedAt),
-    updatedAt: new Date(a.publishedAt),
+    updatedAt: new Date(a.updatedAt ?? a.publishedAt),
   };
 }
 
@@ -243,4 +243,27 @@ export async function getHighlights(locale: string) {
 
 export async function getCertificates() {
   return getStoredCertificates();
+}
+
+/**
+ * Up to `count` other pieces to read next: most shared tags first, then the
+ * same group (a project's category), then the newest. Every article used to
+ * end at prev/next in publication order, with no link to anything related.
+ */
+export function relatedItems<T extends { slug: string; tags: string[]; publishedAt: Date }>(
+  item: T,
+  pool: T[],
+  count = 3,
+  sameGroup: (other: T) => boolean = () => false
+): T[] {
+  const tags = new Set(item.tags);
+  return pool
+    .filter((other) => other.slug !== item.slug)
+    .map((other) => ({
+      other,
+      score: other.tags.filter((t) => tags.has(t)).length * 2 + (sameGroup(other) ? 1 : 0),
+    }))
+    .sort((a, b) => b.score - a.score || +b.other.publishedAt - +a.other.publishedAt)
+    .slice(0, count)
+    .map((r) => r.other);
 }

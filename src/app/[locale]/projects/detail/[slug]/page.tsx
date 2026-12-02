@@ -7,7 +7,7 @@ import { ArrowLeft, ExternalLink, Eye, Play, Smartphone, Youtube } from "lucide-
 import type { LinkType } from "@/lib/link-types";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getPublicProject, getPublicProjects } from "@/lib/content";
+import { getPublicProject, getPublicProjects, relatedItems } from "@/lib/content";
 import { DetailNav } from "@/components/features/DetailNav";
 import { SiteWall, getCollection } from "@/components/features/SiteWall";
 import { ProjectFacts } from "@/components/features/ProjectFacts";
@@ -17,8 +17,9 @@ import { ViewTracker } from "@/components/features/ViewTracker";
 import { getCounters } from "@/lib/counters";
 import { renderMarkdown } from "@/lib/markdown";
 import { shareImage } from "@/lib/share";
-import { truncate, openGraphLocale } from "@/lib/seo";
+import { fitTitle, truncate, openGraphLocale } from "@/lib/seo";
 import type { Media as PrismaMedia } from "@prisma/client";
+import { RelatedContent } from "@/components/features/RelatedContent";
 import {
   JsonLd,
   breadcrumbSchema,
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/${locale}/projects/detail/${slug}`;
 
   return {
-    title,
+    title: fitTitle(title, locale),
     description,
     alternates: {
       canonical: url,
@@ -324,6 +325,20 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         }
         prevLabel={t("prevProject")}
         nextLabel={t("nextProject")}
+      />
+
+      <RelatedContent
+        heading={t("related")}
+        items={relatedItems(project, all, 3, (p) => p.category === project.category).map((p) => ({
+          slug: p.slug,
+          href: `/projects/detail/${p.slug}`,
+          title: isRtl ? p.titleAr : p.titleEn,
+          label: t(
+            `categories.${categoryKeyMap[p.category] ?? p.category.toLowerCase()}` as Parameters<typeof t>[0]
+          ),
+          coverImage: p.coverImage,
+          blurDataUrl: p.blurDataUrl,
+        }))}
       />
 
       <CTABanner />

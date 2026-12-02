@@ -261,6 +261,7 @@ export async function saveProjectAction(raw: ProjectInput) {
       featured: input.featured,
       published: input.published,
       publishedAt: existing?.publishedAt ?? new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       media,
     };
 
@@ -286,7 +287,7 @@ export async function toggleProjectAction(id: string, field: "published" | "feat
     const key = parse(toggleField, field);
     const p = await getStoredProject(parse(idSchema, id));
     if (!p) throw new Invalid("That project no longer exists. Reload the page.");
-    await upsertProject({ ...p, [key]: !p[key] });
+    await upsertProject({ ...p, [key]: !p[key], updatedAt: new Date().toISOString() });
     revalidateAll();
     return {};
   });
@@ -319,6 +320,7 @@ export async function saveArticleAction(raw: ArticleInput) {
       readTime: readMinutes(input.bodyEn),
       published: input.published,
       publishedAt: existing?.publishedAt ?? new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
     await upsertArticle(article);
     revalidateAll();

@@ -69,6 +69,8 @@ export type StoredProject = {
   featured: boolean;
   published: boolean;
   publishedAt: string; // ISO
+  /** Last edit (ISO). The database stamps it; older JSON rows lack it. */
+  updatedAt?: string;
   media: MediaItem[];
 };
 
@@ -86,6 +88,8 @@ export type StoredArticle = {
   readTime: number;
   published: boolean;
   publishedAt: string; // ISO
+  /** Last edit (ISO). The database stamps it; older JSON rows lack it. */
+  updatedAt?: string;
 };
 
 export type StoredExperience = {
@@ -330,6 +334,7 @@ const toProject = (p: ProjectRow & { media?: MediaRow[] }): StoredProject => ({
   featured: p.featured,
   published: p.published,
   publishedAt: iso(p.publishedAt),
+  updatedAt: iso(p.updatedAt),
   media: (p.media ?? [])
     .slice()
     .sort((a, b) => a.order - b.order)
@@ -359,6 +364,7 @@ const toArticle = (a: ArticleRow): StoredArticle => ({
   readTime: a.readTime ?? 5,
   published: a.published,
   publishedAt: iso(a.publishedAt),
+  updatedAt: iso(a.updatedAt),
 });
 
 const toCertificate = (c: CertificateRow): StoredCertificate => ({
@@ -574,7 +580,10 @@ async function readStoredArticle(
 }
 
 export async function upsertArticle(article: StoredArticle) {
-  const { id, publishedAt, ...rest } = article;
+  // updatedAt is the database's to stamp (@updatedAt); the file store keeps
+  // the value the action set.
+  const { id, publishedAt, updatedAt, ...rest } = article;
+  void updatedAt;
   const row = { ...rest, publishedAt: new Date(publishedAt) };
   try {
     await db.article.upsert({

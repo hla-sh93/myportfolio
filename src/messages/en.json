@@ -184,7 +184,8 @@
     "sections": {
       "career": "Career",
       "toolkit": "Toolkit"
-    }
+    },
+    "metaTitle": "About — Senior UI/UX Designer & Front-End Developer"
   },
   "projects": {
     "title": "Projects",
@@ -239,7 +240,9 @@
       "tagNames": {},
       "wallCount": "{count, plural, =1 {One site} other {# sites}}",
       "wallTitle": "The delivered sites"
-    }
+    },
+    "metaTitle": "UI/UX, Web & Graphic Design Work",
+    "related": "More work like this"
   },
   "blog": {
     "title": "Blog",
@@ -257,7 +260,8 @@
     "noResultsHint": "Try another keyword or category",
     "prevArticle": "Previous article",
     "nextArticle": "Next article",
-    "tagDescription": "Every article tagged “{tag}”, by Hla Shindeah."
+    "tagDescription": "Every article tagged “{tag}”, by Hla Shindeah.",
+    "related": "Keep reading"
   },
   "contact": {
     "title": "Contact",
@@ -309,7 +313,8 @@
       "project": "Project Collaboration",
       "freelance": "Freelance Work",
       "other": "Other"
-    }
+    },
+    "metaTitle": "Contact — Start a Design or Web Project"
   },
   "footer": {
     "rights": "All rights reserved.",

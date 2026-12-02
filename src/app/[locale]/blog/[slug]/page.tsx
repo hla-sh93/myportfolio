@@ -8,10 +8,11 @@ import { format } from "date-fns";
 import { arSA, enUS } from "date-fns/locale";
 import { ArrowLeft, Calendar, Clock, Eye } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getPublicArticle, getPublicArticles } from "@/lib/content";
+import { getPublicArticle, getPublicArticles, relatedItems } from "@/lib/content";
+import { blogCategoryLabel } from "@/lib/blog-categories";
 import { renderMarkdown, extractHeadings } from "@/lib/markdown";
 import { shareImage } from "@/lib/share";
-import { truncate, openGraphLocale } from "@/lib/seo";
+import { fitTitle, truncate, openGraphLocale } from "@/lib/seo";
 import { DetailNav } from "@/components/features/DetailNav";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -22,6 +23,7 @@ import {
 } from "@/components/seo/JsonLd";
 import { siteDay } from "@/lib/format";
 import { LiveViews } from "@/components/features/LiveViews";
+import { RelatedContent } from "@/components/features/RelatedContent";
 
 
 export async function generateStaticParams() {
@@ -41,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/${locale}/blog/${slug}`;
 
   return {
-    title,
+    title: fitTitle(title, locale),
     description,
     alternates: {
       canonical: url,
@@ -227,6 +229,17 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         }
         prevLabel={t("prevArticle")}
         nextLabel={t("nextArticle")}
+      />
+
+      <RelatedContent
+        heading={t("related")}
+        items={relatedItems(article, allArticles).map((a) => ({
+          slug: a.slug,
+          href: `/blog/${a.slug}`,
+          title: isRtl ? a.titleAr : a.titleEn,
+          label: a.tags[0] ? blogCategoryLabel(a.tags[0], locale) : t("heading"),
+          coverImage: a.coverImage,
+        }))}
       />
 
       <CTABanner />

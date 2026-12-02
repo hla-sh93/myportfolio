@@ -16,7 +16,7 @@ export async function generateMetadata({
   return localizedPageMetadata({
     locale,
     path: "/contact",
-    title: t("title"),
+    title: t("metaTitle"),
     description: t("description"),
 
     card: "contact",
