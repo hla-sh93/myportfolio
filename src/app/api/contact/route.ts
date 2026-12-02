@@ -5,7 +5,8 @@ import {
   contactRateLimit,
   getRateLimitIdentifier,
 } from "@/lib/ratelimit";
-import { NextResponse } from "next/server";
+import { notifyNewMessage } from "@/lib/notify";
+import { after, NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
@@ -67,6 +68,9 @@ export async function POST(req: Request) {
     if (!saved) {
       return NextResponse.json({ ok: false }, { status: 500 });
     }
+
+    // 6. Tell the owner, after the response has gone out.
+    after(() => notifyNewMessage(message));
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {

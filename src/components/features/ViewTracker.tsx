@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { publishCounts } from "@/lib/live-counters";
 import { readStorage, writeStorage } from "@/lib/safe-storage";
 
 const SESSION_FLAG = "session:started";
@@ -36,7 +37,13 @@ export function ViewTracker({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type, slug, action: "view", newSession }),
       keepalive: true,
-    }).catch(() => {});
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        // Projects and articles answer with their counts, this view included.
+        if (data && type !== "page" && typeof data.views === "number") publishCounts(type, slug, data);
+      })
+      .catch(() => {});
   }, [type, slug]);
 
   return null;

@@ -20,7 +20,8 @@ import {
   articleSchema,
   breadcrumbSchema,
 } from "@/components/seo/JsonLd";
-import { formatNumber, siteDay } from "@/lib/format";
+import { siteDay } from "@/lib/format";
+import { LiveViews } from "@/components/features/LiveViews";
 
 
 export async function generateStaticParams() {
@@ -138,7 +139,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-accent" />
-              <span className="tabular-nums">{formatNumber(views, locale)}</span>
+              <LiveViews type="article" slug={article.slug} initial={views} locale={locale} />
             </div>
           </div>
 

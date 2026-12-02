@@ -1,5 +1,6 @@
 "use client";
 
+import { publishCounts, useLiveCounts } from "@/lib/live-counters";
 import { readStorage, removeStorage, writeStorage } from "@/lib/safe-storage";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
@@ -44,7 +45,10 @@ export function LikeButton({
   );
   const [choice, setLiked] = useState<boolean | null>(null);
   const liked = choice ?? remembered;
-  const [count, setCount] = useState(initialCount);
+  // The prerendered number until the live one arrives; a click overrides both.
+  const live = useLiveCounts(type, slug);
+  const [clicked, setCount] = useState<number | null>(null);
+  const count = clicked ?? live?.likes ?? initialCount;
   const [loading, setLoading] = useState(false);
 
   const toggleLike = async (e: React.MouseEvent) => {
@@ -56,7 +60,7 @@ export function LikeButton({
     const prevLiked = liked;
     const prevCount = count;
     setLiked(!prevLiked);
-    setCount((c) => Math.max(0, prevLiked ? c - 1 : c + 1));
+    setCount(Math.max(0, prevLiked ? prevCount - 1 : prevCount + 1));
 
     try {
       const res = await fetch("/api/track", {
@@ -71,6 +75,7 @@ export function LikeButton({
       if (!res.ok) throw new Error("track failed");
       const data = await res.json();
       setCount(data.likes);
+      publishCounts(type, slug, data);
       // A failed write (blocked storage) must not roll the like back: the
       // server already counted it, and a second click would count it twice.
       if (!prevLiked) writeStorage("local", key, "1");

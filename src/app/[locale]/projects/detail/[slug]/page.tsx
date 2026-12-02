@@ -1,4 +1,5 @@
 import { LikeButton } from "@/components/features/LikeButton";
+import { LiveViews } from "@/components/features/LiveViews";
 import { CTABanner } from "@/components/sections/CTABanner";
 import { Badge } from "@/components/ui/Badge";
 import { Link } from "@/i18n/navigation";
@@ -23,7 +24,6 @@ import {
   breadcrumbSchema,
   creativeWorkSchema,
 } from "@/components/seo/JsonLd";
-import { formatNumber } from "@/lib/format";
 
 /* A store button that says "visit the site" reads as a mistake, so the type
    carries its own label and mark. */
@@ -218,7 +218,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               />
               <span className="flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 px-4 py-2 text-sm font-semibold text-text-primary backdrop-blur-md">
                 <Eye className="h-4 w-4" />
-                <span className="tabular-nums">{formatNumber(stats.views, locale)}</span>
+                <LiveViews type="project" slug={project.slug} initial={stats.views} locale={locale} />
               </span>
             </div>
           </div>

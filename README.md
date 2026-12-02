@@ -56,6 +56,7 @@ Opens at `localhost:3000` → redirects to `/ar`.
 | `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_HOST` | Image uploads and the one allowed Blob store |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits (in-memory without them) |
 | `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Contact-form spam check |
+| `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL` | Email on each new contact message (optional) |
 | `REVALIDATE_TOKEN` | Cache flush from `scripts/` |
 
 ### Checks

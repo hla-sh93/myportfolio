@@ -1,4 +1,4 @@
-import { bump } from "@/lib/counter-store";
+import { bump, getCounters } from "@/lib/counter-store";
 import { recordHit } from "@/lib/analytics-store";
 import { getPublicArticles, getPublicProjects } from "@/lib/content";
 import {
@@ -22,6 +22,9 @@ import { z } from "zod";
  *     → { views, likes }
  *   { type: "page", slug, action: "view", newSession? }
  *     → { ok: true }            (routes without a counter, e.g. /about)
+ *
+ * GET /api/track?type=project|article&slug=…
+ *   → { views, likes }, never cached: the live numbers for a prerendered page.
  *
  * View dedup is client-side (sessionStorage, once per session per slug);
  * `newSession` marks the first view in a browser session, which is what
@@ -93,4 +96,29 @@ export async function POST(req: NextRequest) {
 
   const counter = await bump(type, slug, action);
   return NextResponse.json(counter);
+}
+
+const readSchema = z.object({
+  type: z.enum(["project", "article"]),
+  slug: bodySchema.shape.slug,
+});
+
+export async function GET(req: NextRequest) {
+  const parsed = readSchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+  const { type, slug } = parsed.data;
+
+  const limited = buildRateLimitResponse(
+    await apiRateLimit.limit(`track-read:${getRateLimitIdentifier(req)}`),
+    "track"
+  );
+  if (limited) return limited;
+
+  if (!(await isKnown(type, slug))) {
+    return NextResponse.json({ error: "Unknown content" }, { status: 404 });
+  }
+  const counts = (await getCounters(type))[slug] ?? { views: 0, likes: 0 };
+  return NextResponse.json(counts, { headers: { "Cache-Control": "no-store" } });
 }
