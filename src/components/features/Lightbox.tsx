@@ -165,7 +165,7 @@ export function Lightbox({ items, initialIndex = 0, onClose }: LightboxProps) {
                     alt={currentItem.alt || "Gallery image"}
                     fill
                     className="object-contain"
-                    quality={100}
+                    quality={90}
                     sizes="100vw"
                     priority
                   />

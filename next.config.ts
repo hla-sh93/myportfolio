@@ -15,9 +15,13 @@ const recaptcha = Boolean(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY);
 const RECAPTCHA_SCRIPT = "https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/";
 const RECAPTCHA_FRAME = "https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/";
 
-/** Hosts that may serve images/media (admin uploads land in Blob or R2). */
-const MEDIA_HOSTS =
-  "https://*.public.blob.vercel-storage.com https://*.r2.cloudflarestorage.com";
+/**
+ * The one Vercel Blob store admin uploads land in. A wildcard over
+ * *.public.blob.vercel-storage.com let anyone route any Blob customer's
+ * images through this site's optimizer (and its quota). R2 was never used.
+ */
+const BLOB_HOST = process.env.BLOB_STORE_HOST ?? "bnntde086vfykg7b.public.blob.vercel-storage.com";
+const MEDIA_HOSTS = `https://${BLOB_HOST}`;
 
 /**
  * Content-Security-Policy.
@@ -60,17 +64,9 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // Cache optimized derivatives for a month instead of the 60s default.
     minimumCacheTTL: 2678400,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**.r2.cloudflarestorage.com",
-      },
-      // Vercel Blob — where admin uploads land in production
-      {
-        protocol: "https",
-        hostname: "**.public.blob.vercel-storage.com",
-      },
-    ],
+    // 90 for the full-screen viewer; everything else uses the default 75.
+    qualities: [75, 90],
+    remotePatterns: [{ protocol: "https", hostname: BLOB_HOST }],
   },
   async headers() {
     return [
@@ -104,6 +100,16 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Cache-Control", value: "no-store, max-age=0" },
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+      {
+        // Project videos change only with a deploy; a week, then revalidate.
+        source: "/videos/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
         ],
       },
       {
