@@ -1216,11 +1216,18 @@ html {
 
 /* ─── Loading Layer ───
    Three pieces, all built on the same tokens as the rest of the site:
-   1. `.skeleton`      — the placeholder block every route skeleton is made of
+   1. `.skeleton`      — the placeholder block (admin panel loading screen)
    2. `.intro-loader`  — the once-per-session brand curtain
    3. `.route-bar`     — the hairline progress bar during route changes
    Everything animates transform / opacity / clip-path only, so each one
-   stays on the compositor and costs no layout work. */
+   stays on the compositor and costs no layout work.
+
+   The public pages have no loading.tsx on purpose. They are prerendered,
+   and React outlines a large Suspense boundary even when its content is
+   ready: the page shipped as a skeleton with the real content hidden until
+   an inline script swapped it in. Without JavaScript nothing but the
+   skeleton ever showed, and with it mobile LCP was up to ~600 ms later
+   (blog 1236 -> 644 ms, throttled). The route bar covers navigation. */
 
 /* ── 1. Skeleton block ── */
 @keyframes skeleton-sweep {
