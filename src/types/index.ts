@@ -32,7 +32,7 @@ export type ProjectCardData = Pick<
   | "coverImage"
   | "blurDataUrl"
   | "tools"
-> & { views: number; likeCount: number };
+> & { views: number; likeCount: number; /** ISO, for sorting by newest */ publishedAt: string };
 
 export type ArticleCardData = Pick<
   Article,

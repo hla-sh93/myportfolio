@@ -52,7 +52,7 @@ export function Footer() {
             href="/contact"
             className="shine group inline-flex w-fit items-center gap-3 rounded-full bg-accent px-8 py-4 text-base font-bold text-white transition-colors hover:bg-accent-hover"
           >
-            {t("hero.badge")}
+            {t("common.startProject")}
             <ArrowUpRight
               size={18}
               className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"

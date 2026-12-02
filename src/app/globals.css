@@ -44,6 +44,8 @@
      cards were near-invisible at 0.08) */
   --border: rgba(11, 21, 48, 0.12);
   --border-strong: rgba(11, 21, 48, 0.22);
+  /* Form field underline: a boundary you must find, so 3:1 (3.4:1 here). */
+  --field-line: #7D879E;
   --border-focus: rgba(79, 70, 229, 0.5);
 
   /* Glass */
@@ -75,18 +77,20 @@
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Category Colors — brand crimson owns UI/UX; others harmonize around it */
-  --cat-videos: #8b5cf6;
-  --cat-videos-bg: rgba(139, 92, 246, 0.1);
-  --cat-videos-border: rgba(139, 92, 246, 0.2);
-  --cat-graphic: #f59e0b;
-  --cat-graphic-bg: rgba(245, 158, 11, 0.1);
-  --cat-graphic-border: rgba(245, 158, 11, 0.2);
-  --cat-uiux: #e14a6d;
-  --cat-uiux-bg: rgba(225, 74, 109, 0.1);
-  --cat-uiux-border: rgba(225, 74, 109, 0.2);
-  --cat-websites: #60a5fa;
-  --cat-websites-bg: rgba(96, 165, 250, 0.1);
-  --cat-websites-border: rgba(96, 165, 250, 0.2);
+  /* Category badges: small text, so 4.5:1 on their own tint (5.7, 4.9,
+     4.8, 5.4 here). The old single set was 1.9–3.5:1 on the light theme. */
+  --cat-videos: #6D28D9;
+  --cat-videos-bg: rgba(109, 40, 217, 0.1);
+  --cat-videos-border: rgba(109, 40, 217, 0.25);
+  --cat-graphic: #92400E;
+  --cat-graphic-bg: rgba(146, 64, 14, 0.1);
+  --cat-graphic-border: rgba(146, 64, 14, 0.25);
+  --cat-uiux: #BE185D;
+  --cat-uiux-bg: rgba(190, 24, 93, 0.1);
+  --cat-uiux-border: rgba(190, 24, 93, 0.25);
+  --cat-websites: #1D4ED8;
+  --cat-websites-bg: rgba(29, 78, 216, 0.1);
+  --cat-websites-border: rgba(29, 78, 216, 0.25);
 }
 
 /* ─── Dark Mode — deep navy with an indigo-to-cyan glow ─── */
@@ -114,6 +118,19 @@
 
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
+  --field-line: #64728E; /* 3.6:1 on surface, 3.9:1 on the page */
+  --cat-videos: #A78BFA;
+  --cat-videos-bg: rgba(167, 139, 250, 0.12);
+  --cat-videos-border: rgba(167, 139, 250, 0.3);
+  --cat-graphic: #FBBF24;
+  --cat-graphic-bg: rgba(251, 191, 36, 0.12);
+  --cat-graphic-border: rgba(251, 191, 36, 0.3);
+  --cat-uiux: #F472B6;
+  --cat-uiux-bg: rgba(244, 114, 182, 0.12);
+  --cat-uiux-border: rgba(244, 114, 182, 0.3);
+  --cat-websites: #60A5FA;
+  --cat-websites-bg: rgba(96, 165, 250, 0.12);
+  --cat-websites-border: rgba(96, 165, 250, 0.3);
   --border-focus: rgba(91, 91, 240, 0.6);
 
   --glass-bg: rgba(15, 27, 48, 0.72);
@@ -890,19 +907,32 @@ html {
   width: 100%;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--field-line);
   border-radius: 0;
   padding: 0.375rem 0 0.625rem;
   font-size: 1.125rem;
   color: var(--text-primary);
-  transition: border-color 0.25s var(--ease-expo);
+  transition:
+    border-color 0.25s var(--ease-expo),
+    box-shadow 0.25s var(--ease-expo);
 }
 .input-line::placeholder {
   color: var(--text-tertiary);
 }
+/* Focus thickens the line to 2px (the shadow adds one below the border,
+   so nothing shifts). The error colour comes from aria-invalid: it was a
+   Tailwind class before, and this unlayered rule always beat it, so the
+   red line never showed. */
 .input-line:focus {
   outline: none;
   border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 0 var(--accent);
+}
+.input-line[aria-invalid="true"] {
+  border-bottom-color: var(--danger);
+}
+.input-line[aria-invalid="true"]:focus {
+  box-shadow: 0 1px 0 0 var(--danger);
 }
 /* keep the global focus ring off these — the underline is the focus cue */
 .input-line:focus-visible {

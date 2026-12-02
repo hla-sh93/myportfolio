@@ -191,7 +191,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             </Link>
 
             <div className="mb-5">
-              <Badge category={project.category} />
+              {/* It rendered as an empty coloured pill: no label was passed. */}
+              <Badge category={project.category}>
+                {t(
+                  `categories.${categoryKeyMap[project.category] ?? project.category.toLowerCase()}` as Parameters<typeof t>[0]
+                )}
+              </Badge>
             </div>
 
             <h1 className="mb-6 font-display text-3xl font-bold text-text-primary md:text-5xl lg:text-6xl">{title}</h1>

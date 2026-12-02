@@ -40,7 +40,7 @@ export function HomeIntro({ stats }: HomeIntroProps) {
             <ArrowDownRight size={16} className="rtl:-scale-x-100" aria-hidden />
           </Link>
           <Link href="/contact" className="btn-pill btn-pill-ghost">
-            {t("hero.contact")}
+            {t("common.startProject")}
           </Link>
         </div>
       </div>

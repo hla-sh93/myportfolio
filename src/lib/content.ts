@@ -83,6 +83,7 @@ export function projectCard(p: PublicProject, counter?: Counter): ProjectCardDat
     tools: p.tools,
     views: counter?.views ?? 0,
     likeCount: counter?.likes ?? 0,
+    publishedAt: p.publishedAt.toISOString(),
   };
 }
 

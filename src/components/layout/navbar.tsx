@@ -20,7 +20,8 @@ const navLinks = [
 
 export function Navbar() {
   const t = useTranslations("nav");
-  const tHero = useTranslations("hero");
+  // One label for the one primary action, wherever it appears (it was four).
+  const tCommon = useTranslations("common");
   const tA = useTranslations("a11y");
   const tTheme = useTranslations("theme");
   const locale = useLocale();
@@ -193,7 +194,7 @@ export function Navbar() {
             href="/contact"
             className="shine ms-1 hidden items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-accent-hover lg:flex"
           >
-            {tHero("contact")}
+            {tCommon("startProject")}
             <ArrowUpRight size={15} className="rtl:-scale-x-100" />
           </Link>
 
@@ -248,7 +249,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-base font-bold text-white"
                 >
-                  {tHero("contact")}
+                  {tCommon("startProject")}
                   <ArrowUpRight size={16} className="rtl:-scale-x-100" />
                 </Link>
               </li>

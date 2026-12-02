@@ -15,6 +15,7 @@ import { useTranslations } from "next-intl";
  */
 export function CTABanner({ contained = false }: { contained?: boolean }) {
   const t = useTranslations("home.ctaBanner");
+  const tCommon = useTranslations("common");
 
   const Body = (
     <motion.div
@@ -65,7 +66,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
               }`}
             >
               <Mail size={contained ? 15 : 17} />
-              {t("primaryButton")}
+              {tCommon("startProject")}
             </Link>
             <Link
               href="/projects"

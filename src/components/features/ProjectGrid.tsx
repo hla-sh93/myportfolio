@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { ProjectCardData } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutGrid, List, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ProjectCard } from "./ProjectCard";
 
@@ -15,6 +15,15 @@ interface ProjectGridProps {
 }
 
 const CATEGORIES = ["ALL", "VIDEOS", "GRAPHIC_DESIGN", "UIUX", "WEBSITES"] as const;
+
+/* The three orders whose labels were translated but never wired. */
+const SORTS = ["newest", "liked", "az"] as const;
+type Sort = (typeof SORTS)[number];
+const sortLabelKey: Record<Sort, "filters.sortNewest" | "filters.sortLiked" | "filters.sortAZ"> = {
+  newest: "filters.sortNewest",
+  liked: "filters.sortLiked",
+  az: "filters.sortAZ",
+};
 type Category = (typeof CATEGORIES)[number];
 
 /* Clears the fixed nav pill: 16px of top padding plus its 56px height,
@@ -48,6 +57,8 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
   const [picked, setPicked] = useState<Category | null>(null);
   const activeCategory: Category = picked ?? urlCategory ?? (initialCategory as Category);
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<Sort>("newest");
+  const locale = useLocale();
   const [view, setView] = useState<"grid" | "list">("grid");
 
   /* The controls bar sticks under the floating nav pill so the filters stay
@@ -68,7 +79,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
   }, []);
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((project) => {
+    const matches = projects.filter((project) => {
       const matchCategory = activeCategory === "ALL" || project.category === activeCategory;
       const matchQuery =
         project.titleEn.toLowerCase().includes(query.toLowerCase()) ||
@@ -77,7 +88,16 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
         project.descAr.toLowerCase().includes(query.toLowerCase());
       return matchCategory && matchQuery;
     });
-  }, [projects, activeCategory, query]);
+    const newest = (a: ProjectCardData, b: ProjectCardData) => b.publishedAt.localeCompare(a.publishedAt);
+    const title = (p: ProjectCardData) => (locale === "ar" ? p.titleAr : p.titleEn);
+    return [...matches].sort(
+      sort === "liked"
+        ? (a, b) => b.likeCount - a.likeCount || newest(a, b)
+        : sort === "az"
+          ? (a, b) => title(a).localeCompare(title(b), locale)
+          : newest
+    );
+  }, [projects, activeCategory, query, sort, locale]);
 
   return (
     <div className="flex flex-col gap-8 w-full">
@@ -146,6 +166,18 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
               icon={<Search className="w-4 h-4" />}
             />
           </div>
+          <select
+            aria-label={t("filters.sortLabel")}
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            className="shrink-0 rounded-xl border border-border bg-glass-bg px-3 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+          >
+            {SORTS.map((s) => (
+              <option key={s} value={s}>
+                {t(sortLabelKey[s])}
+              </option>
+            ))}
+          </select>
           {/* Shown at every width too: list view stacks into a bordered card
               on a phone, so the toggle still does something there. */}
           <div className="flex shrink-0 items-center bg-surface rounded-full p-1 border border-border isolate">

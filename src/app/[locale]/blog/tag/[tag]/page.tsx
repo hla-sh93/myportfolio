@@ -98,7 +98,7 @@ export default async function BlogTagPage({ params }: { params: Promise<{ locale
               className="rise-in h-full"
               style={{ animationDelay: `${Math.min(index * 60, 400)}ms` }}
             >
-              <BlogCard article={article} />
+              <BlogCard article={article} titleAs="h2" />
             </div>
           ))}
         </div>

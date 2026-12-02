@@ -17,7 +17,6 @@
     "title": "Senior UI/UX Designer & Front-End Developer",
     "titleL1": "Senior UI/UX Designer",
     "titleL2": "& Front-End Developer",
-    "badge": "Book a Call",
     "tagline": "Interfaces that load fast and ship on time.",
     "iAm": "I",
     "roles": {
@@ -28,7 +27,6 @@
     },
     "description": "Since 2016, turning ideas into digital products people actually use: design, code and motion.",
     "cta": "View My Work",
-    "contact": "Let's Talk",
     "available": "Available for new projects"
   },
   "home": {
@@ -37,8 +35,7 @@
       "title": "Creative Developer & Designer"
     },
     "profile": {
-      "location": "Lattakia, Syria",
-      "hireMe": "Request a Quote"
+      "location": "Lattakia, Syria"
     },
     "intro": {
       "label": "Introduction"
@@ -95,7 +92,6 @@
     "ctaBanner": {
       "heading": "Got an idea? Let's turn it into a product",
       "subheading": "Tell me what you're building and you'll get back a clear direction and a plan.",
-      "primaryButton": "Start a project",
       "secondaryButton": "See the work",
       "label": "Contact",
       "directLabel": "Or email me directly"
@@ -205,7 +201,8 @@
       "search": "Search projects…",
       "sortNewest": "Newest",
       "sortLiked": "Most Liked",
-      "sortAZ": "A–Z"
+      "sortAZ": "A–Z",
+      "sortLabel": "Sort projects"
     },
     "prevProject": "Previous project",
     "nextProject": "Next project",
@@ -329,7 +326,8 @@
     "copyLink": "Copy Link",
     "copied": "Copied!",
     "likes": "Likes",
-    "views": "Views"
+    "views": "Views",
+    "startProject": "Start a project"
   },
   "theme": {
     "light": "Light",

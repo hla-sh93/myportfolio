@@ -32,6 +32,7 @@ export function ContactForm() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
 
   // The rules in the page's language; the server keeps its own wording.
   const contactFormSchema = useMemo(
@@ -120,6 +121,7 @@ export function ContactForm() {
 
   const onSubmit = async (data: ContactFormValues) => {
     setIsSubmitting(true);
+    setFailure(null);
     try {
       // 1. Get fresh token (added here because it's not a form field)
       const token = await executeRecaptcha();
@@ -147,11 +149,9 @@ export function ContactForm() {
       setSent(true);
       reset();
     } catch (error) {
-      toast({
-        title: t("errorTitle"),
-        description: (error instanceof Error && error.message) || t("errorDescription"),
-        variant: "error",
-      });
+      // Stays on the form until the next edit, like the confirmation: a
+      // four-second toast was the only sign the message had not gone.
+      setFailure((error instanceof Error && error.message) || t("errorDescription"));
     } finally {
       setIsSubmitting(false);
     }
@@ -160,7 +160,10 @@ export function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      onChange={() => sent && setSent(false)}
+      onChange={() => {
+        if (sent) setSent(false);
+        if (failure) setFailure(null);
+      }}
       // The styled, translated errors do the job; the browser's own bubbles
       // would pre-empt them in whatever language the browser speaks.
       noValidate
@@ -223,6 +226,7 @@ export function ContactForm() {
         <select
           id="subject"
           className="input-line cursor-pointer bg-transparent"
+          aria-invalid={Boolean(errors.subject)}
           {...register("subject")}
           disabled={isSubmitting}
         >
@@ -247,6 +251,13 @@ export function ContactForm() {
         {...register("message")}
         disabled={isSubmitting}
       />
+
+      {failure && (
+        <div role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 px-5 py-4">
+          <p className="font-semibold text-text-primary">{t("errorTitle")}</p>
+          <p className="mt-1 text-sm text-text-secondary">{failure}</p>
+        </div>
+      )}
 
       <Button
         type="submit"

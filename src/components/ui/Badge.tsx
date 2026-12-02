@@ -28,7 +28,7 @@ const categoryClasses: Record<BadgeCategory, string> = {
 
 /** Variant modifier classes — layered on top of the category base */
 const variantClasses: Record<BadgeVariant, string> = {
-  default: "opacity-90",
+  default: "",
   outline: "bg-transparent border-2 border-current",
   solid: "opacity-100 font-semibold",
 };
