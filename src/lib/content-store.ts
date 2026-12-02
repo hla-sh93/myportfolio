@@ -186,6 +186,22 @@ function writeFailed(op: string, error: unknown): void {
   }
 }
 
+/**
+ * Called from the catch of every read. Without a database the file store is
+ * the source and the error is expected. With one, in production, a failed
+ * read used to serve the git-tracked JSON copy instead, silently and cached
+ * for an hour: stale or deleted content came back with nothing in the logs.
+ * Now it is logged and thrown. Next keeps serving the last page it rendered
+ * successfully, and the next revalidation tries the database again.
+ * Development keeps the fallback, so a laptop without database access works.
+ */
+function readFailed(what: string, error: unknown): void {
+  if (dbConfigured() && process.env.NODE_ENV === "production") {
+    console.error(`[content-store] reading ${what} failed`, error);
+    throw error;
+  }
+}
+
 /* ── seeds ────────────────────────────────────────────────────────────── */
 
 function seedProjects(): StoredProject[] {
@@ -396,8 +412,8 @@ async function readStoredProjects(): Promise<StoredProject[]> {
       orderBy: { publishedAt: "desc" },
     });
     if (rows.length > 0) return rows.map(toProject);
-  } catch {
-    /* no database — fall through to the file store */
+  } catch (e) {
+    readFailed("projects", e);
   }
   return readFileCollection<StoredProject>("projects", seedProjects).map(withLinks);
 }
@@ -411,8 +427,8 @@ async function readStoredProject(
       include: { media: true },
     });
     if (row) return toProject(row);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("project", e);
   }
   const all = readFileCollection<StoredProject>("projects", seedProjects);
   const found = all.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
@@ -434,8 +450,8 @@ async function readStoredProjectBySlug(slug: string): Promise<StoredProject | nu
       // An empty table is a database not yet seeded; the files stand in,
       // as they do for the listings.
       if ((await db.project.count()) > 0) return null;
-    } catch {
-      /* unreachable — fall through to the file store */
+    } catch (e) {
+      readFailed("project by slug", e);
     }
   }
   const found = readFileCollection<StoredProject>("projects", seedProjects).find(
@@ -536,8 +552,8 @@ async function readStoredArticles(): Promise<StoredArticle[]> {
   try {
     const rows = await db.article.findMany({ orderBy: { publishedAt: "desc" } });
     if (rows.length > 0) return rows.map(toArticle);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("articles", e);
   }
   return readFileCollection<StoredArticle>("articles", seedArticles);
 }
@@ -550,8 +566,8 @@ async function readStoredArticle(
       where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
     });
     if (row) return toArticle(row);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("article", e);
   }
   const all = readFileCollection<StoredArticle>("articles", seedArticles);
   return all.find((a) => a.id === idOrSlug || a.slug === idOrSlug) ?? null;
@@ -610,8 +626,8 @@ async function readStoredExperiences(): Promise<StoredExperience[]> {
         order: e.order,
       }));
     }
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("experiences", e);
   }
   return readFileCollection<StoredExperience>("experiences", seedExperiences).sort(
     (a, b) => a.order - b.order
@@ -668,8 +684,8 @@ async function readStoredStats(): Promise<StoredStat[]> {
         source: (s.source ?? undefined) as StoredStat["source"],
       }));
     }
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("stats", e);
   }
   return readFileCollection<StoredStat>("stats", seedStats);
 }
@@ -708,8 +724,8 @@ async function readStoredCertificates(): Promise<StoredCertificate[]> {
   try {
     const rows = await db.certificate.findMany({ orderBy: { order: "asc" } });
     if (rows.length > 0) return rows.map(toCertificate);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("certificates", e);
   }
   return readFileCollection<StoredCertificate>("certificates", seedCertificates);
 }
@@ -755,8 +771,8 @@ export async function getStoredMessages(): Promise<StoredMessage[]> {
       orderBy: { createdAt: "desc" },
     });
     return rows.map(toMessage);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("messages", e);
   }
   return readFileCollection<StoredMessage>("messages", () => []).sort(
     (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)
