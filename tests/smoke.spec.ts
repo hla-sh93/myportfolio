@@ -115,3 +115,16 @@ test("crawler files and a missing page answer correctly", async ({ request }) =>
   });
   expect(unknown.status()).toBe(404);
 });
+
+test("feeds, manifest and icons are served", async ({ request }) => {
+  for (const locale of ["ar", "en"]) {
+    const feed = await request.get(`/${locale}/rss.xml`);
+    expect(feed.ok()).toBe(true);
+    expect(feed.headers()["content-type"]).toContain("rss+xml");
+    expect((await feed.text()).match(/<item>/g)?.length ?? 0).toBeGreaterThan(5);
+  }
+  const manifest = await request.get("/manifest.webmanifest");
+  expect(manifest.ok()).toBe(true);
+  expect((await manifest.json()).icons.length).toBeGreaterThan(1);
+  expect((await request.get("/icons/icon-512.png")).ok()).toBe(true);
+});

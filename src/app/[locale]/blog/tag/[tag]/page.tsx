@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { getPublicArticles } from "@/lib/content";
 import { localizedPageMetadata } from "@/lib/seo";
+import { blogCategoryLabel } from "@/lib/blog-categories";
 
 /**
  * A tag is one path segment, and Next hands it over decoded: "UI%2FUX" is
@@ -48,8 +49,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return localizedPageMetadata({
     locale,
     path: `/blog/tag/${encodeURIComponent(tag)}`,
-    title: `${tag} | ${t("heading")}`,
-    description: t("tagDescription", { tag }),
+    title: `${blogCategoryLabel(tag, locale)} | ${t("heading")}`,
+    description: t("tagDescription", { tag: blogCategoryLabel(tag, locale) }),
     card: "blog",
   });
 }
@@ -83,7 +84,7 @@ export default async function BlogTagPage({ params }: { params: Promise<{ locale
             </span>
           </div>
           <h1 className="title-display font-display text-3xl md:text-5xl">
-            {decodedTag}
+            {blogCategoryLabel(decodedTag, locale)}
             <span className="text-accent">.</span>
           </h1>
           <p className="mt-5 text-lg text-text-secondary">

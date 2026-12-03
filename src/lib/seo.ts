@@ -84,6 +84,8 @@ export function localizedPageMetadata(options: {
         en: `/en${clean}`,
         "x-default": `/ar${clean}`,
       },
+      // Next replaces alternates per page, so the feed link rides along.
+      types: { "application/rss+xml": `/${locale}/rss.xml` },
     },
     openGraph: {
       ...openGraphLocale(locale),

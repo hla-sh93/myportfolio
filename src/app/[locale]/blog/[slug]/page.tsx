@@ -52,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         en: `/en/blog/${slug}`,
         "x-default": `/ar/blog/${slug}`,
       },
+      types: { "application/rss+xml": `/${locale}/rss.xml` },
     },
     openGraph: {
       ...openGraphLocale(locale),
@@ -156,7 +157,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 href={`/blog/tag/${encodeURIComponent(tag)}`}
                 className="rounded-full border border-border-strong px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-accent"
               >
-                {tag}
+                {blogCategoryLabel(tag, locale)}
               </Link>
             ))}
           </div>

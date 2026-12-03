@@ -87,6 +87,7 @@ export async function generateMetadata({
         ar: "/ar",
         "x-default": "/ar",
       },
+      types: { "application/rss+xml": `/${locale}/rss.xml` },
     },
     openGraph: {
       title: t("title"),
