@@ -448,10 +448,15 @@ html {
 }
 
 /* Soft two-tone accent glow — position with utility classes */
+/* Two soft glows that must reach transparent inside their own box.
+   The gradients were sized to the farthest corner, so at the 60% stop they
+   were still visible where the element ended and showed as hard-edged
+   rectangles (very visible on the dark theme). closest-side ends each one
+   before the nearest edge. */
 .glow-accent {
   background:
-    radial-gradient(ellipse at 30% 40%, var(--accent-glow) 0%, transparent 60%),
-    radial-gradient(ellipse at 75% 60%, color-mix(in srgb, var(--accent-2) 28%, transparent) 0%, transparent 60%);
+    radial-gradient(closest-side at 42% 45%, var(--accent-glow), transparent),
+    radial-gradient(closest-side at 60% 58%, color-mix(in srgb, var(--accent-2) 28%, transparent), transparent);
 }
 
 /* Tool marquee — one seamless loop (content duplicated in markup) */
