@@ -53,6 +53,10 @@ test("projects: filter, sort, and open a case study", async ({ page }) => {
   const sorted = [...titles].sort((a, b) => a.localeCompare(b, "en"));
   expect(titles).toEqual(sorted);
 
+  // Opened from a freshly loaded grid: straight after a filter or sort the
+  // cards are still sliding into place (framer layout animation), and on a
+  // slow CI runner the click can land where a card no longer is.
+  await page.goto("/en/projects");
   await cards.first().click();
   await expect(page).toHaveURL(/\/projects\/detail\//);
   await expect(page.locator("h1")).toBeVisible();
