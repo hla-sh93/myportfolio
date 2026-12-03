@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import type { ProjectCardData } from "@/types";
 import { AnimatePresence, motion } from "framer-motion";
 import { LayoutGrid, List, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ProjectCard } from "./ProjectCard";
 
 interface ProjectGridProps {
@@ -15,6 +15,15 @@ interface ProjectGridProps {
 }
 
 const CATEGORIES = ["ALL", "VIDEOS", "GRAPHIC_DESIGN", "UIUX", "WEBSITES"] as const;
+
+/* The three orders whose labels were translated but never wired. */
+const SORTS = ["newest", "liked", "az"] as const;
+type Sort = (typeof SORTS)[number];
+const sortLabelKey: Record<Sort, "filters.sortNewest" | "filters.sortLiked" | "filters.sortAZ"> = {
+  newest: "filters.sortNewest",
+  liked: "filters.sortLiked",
+  az: "filters.sortAZ",
+};
 type Category = (typeof CATEGORIES)[number];
 
 /* Clears the fixed nav pill: 16px of top padding plus its 56px height,
@@ -29,10 +38,27 @@ const categoryTranslationKey: Record<Category, string> = {
   WEBSITES: "categories.websites",
 };
 
+/* The home page's service cards link here with ?category=…. The page is
+   static, so the parameter is read in the browser: nothing on the server,
+   the URL's value after hydration, until the visitor picks for themselves. */
+const subscribeToUrl = (onChange: () => void) => {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+};
+const readUrlCategory = (): Category | null => {
+  const value = new URLSearchParams(window.location.search).get("category");
+  return value && (CATEGORIES as readonly string[]).includes(value) ? (value as Category) : null;
+};
+
 export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridProps) {
   const t = useTranslations("projects");
-  const [activeCategory, setActiveCategory] = useState<Category>(initialCategory as Category);
+  const tA = useTranslations("a11y");
+  const urlCategory = useSyncExternalStore(subscribeToUrl, readUrlCategory, () => null);
+  const [picked, setPicked] = useState<Category | null>(null);
+  const activeCategory: Category = picked ?? urlCategory ?? (initialCategory as Category);
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<Sort>("newest");
+  const locale = useLocale();
   const [view, setView] = useState<"grid" | "list">("grid");
 
   /* The controls bar sticks under the floating nav pill so the filters stay
@@ -53,7 +79,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
   }, []);
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((project) => {
+    const matches = projects.filter((project) => {
       const matchCategory = activeCategory === "ALL" || project.category === activeCategory;
       const matchQuery =
         project.titleEn.toLowerCase().includes(query.toLowerCase()) ||
@@ -62,7 +88,16 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
         project.descAr.toLowerCase().includes(query.toLowerCase());
       return matchCategory && matchQuery;
     });
-  }, [projects, activeCategory, query]);
+    const newest = (a: ProjectCardData, b: ProjectCardData) => b.publishedAt.localeCompare(a.publishedAt);
+    const title = (p: ProjectCardData) => (locale === "ar" ? p.titleAr : p.titleEn);
+    return [...matches].sort(
+      sort === "liked"
+        ? (a, b) => b.likeCount - a.likeCount || newest(a, b)
+        : sort === "az"
+          ? (a, b) => title(a).localeCompare(title(b), locale)
+          : newest
+    );
+  }, [projects, activeCategory, query, sort, locale]);
 
   return (
     <div className="flex flex-col gap-8 w-full">
@@ -90,7 +125,8 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
             {CATEGORIES.map((category) => (
               <button
                 key={category}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => setPicked(category)}
+                aria-pressed={activeCategory === category}
                 className={cn(
                   "relative px-4 py-2 text-sm font-medium rounded-full transition-colors whitespace-nowrap",
                   activeCategory === category
@@ -130,11 +166,24 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
               icon={<Search className="w-4 h-4" />}
             />
           </div>
+          <select
+            aria-label={t("filters.sortLabel")}
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            className="shrink-0 rounded-xl border border-border bg-glass-bg px-3 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+          >
+            {SORTS.map((s) => (
+              <option key={s} value={s}>
+                {t(sortLabelKey[s])}
+              </option>
+            ))}
+          </select>
           {/* Shown at every width too: list view stacks into a bordered card
               on a phone, so the toggle still does something there. */}
           <div className="flex shrink-0 items-center bg-surface rounded-full p-1 border border-border isolate">
             <button
-              aria-label="Grid view"
+              aria-label={tA("gridView")}
+              aria-pressed={view === "grid"}
               onClick={() => setView("grid")}
               className={cn(
                 "relative p-2 rounded-full transition-colors",
@@ -151,7 +200,8 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
-              aria-label="List view"
+              aria-label={tA("listView")}
+              aria-pressed={view === "list"}
               onClick={() => setView("list")}
               className={cn(
                 "relative p-2 rounded-full transition-colors",

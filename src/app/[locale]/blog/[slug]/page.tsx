@@ -8,10 +8,11 @@ import { format } from "date-fns";
 import { arSA, enUS } from "date-fns/locale";
 import { ArrowLeft, Calendar, Clock, Eye } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { getPublicArticle, getPublicArticles } from "@/lib/content";
-import { renderMarkdown } from "@/lib/markdown";
+import { getPublicArticle, getPublicArticles, relatedItems } from "@/lib/content";
+import { blogCategoryLabel } from "@/lib/blog-categories";
+import { renderMarkdown, extractHeadings } from "@/lib/markdown";
 import { shareImage } from "@/lib/share";
-import { truncate } from "@/lib/seo";
+import { fitTitle, truncate, openGraphLocale } from "@/lib/seo";
 import { DetailNav } from "@/components/features/DetailNav";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -20,6 +21,9 @@ import {
   articleSchema,
   breadcrumbSchema,
 } from "@/components/seo/JsonLd";
+import { siteDay } from "@/lib/format";
+import { LiveViews } from "@/components/features/LiveViews";
+import { RelatedContent } from "@/components/features/RelatedContent";
 
 
 export async function generateStaticParams() {
@@ -39,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/${locale}/blog/${slug}`;
 
   return {
-    title,
+    title: fitTitle(title, locale),
     description,
     alternates: {
       canonical: url,
@@ -48,14 +52,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         en: `/en/blog/${slug}`,
         "x-default": `/ar/blog/${slug}`,
       },
+      types: { "application/rss+xml": `/${locale}/rss.xml` },
     },
     openGraph: {
+      ...openGraphLocale(locale),
       title,
       description,
       // The article's own cover, letterboxed to 1200×630 — not a title card.
       url,
       type: "article",
-      locale: locale === "ar" ? "ar_SA" : "en_US",
       publishedTime: new Date(article.publishedAt).toISOString(),
       tags: article.tags,
       images: [shareImage("article", slug, title)],
@@ -84,10 +89,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const title = isRtl ? article.titleAr : article.titleEn;
   const body = isRtl ? article.bodyAr : article.bodyEn;
   const bodyHtml = await renderMarkdown(body);
+  const headings = extractHeadings(bodyHtml);
 
   const dateLocale = isRtl ? arSA : enUS;
   const publishDate = article.publishedAt
-    ? format(new Date(article.publishedAt), isRtl ? "d MMMM yyyy" : "MMMM d, yyyy", {
+    ? format(siteDay(article.publishedAt), isRtl ? "d MMMM yyyy" : "MMMM d, yyyy", {
         locale: dateLocale,
       })
     : "";
@@ -132,11 +138,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent" />
-              <span>{article.readTime} {t("minRead")}</span>
+              <span>{isRtl ? article.readTimeAr : article.readTimeEn} {t("minRead")}</span>
             </div>
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-accent" />
-              <span className="tabular-nums">{views.toLocaleString()}</span>
+              <LiveViews type="article" slug={article.slug} initial={views} locale={locale} />
             </div>
           </div>
 
@@ -148,10 +154,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             {article.tags.map((tag) => (
               <Link
                 key={tag}
-                href={`/blog/tag/${tag}`}
+                href={`/blog/tag/${encodeURIComponent(tag)}`}
                 className="rounded-full border border-border-strong px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary transition-colors hover:border-accent hover:text-accent"
               >
-                {tag}
+                {blogCategoryLabel(tag, locale)}
               </Link>
             ))}
           </div>
@@ -185,7 +191,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                   prose-p:leading-[1.9] prose-p:text-text-secondary
                   prose-li:my-1.5 prose-li:leading-[1.85] prose-li:text-text-secondary
                   prose-strong:text-text-primary
-                  prose-a:font-semibold prose-a:text-accent prose-a:no-underline hover:prose-a:underline
+                  prose-a:font-semibold prose-a:text-accent prose-a:underline prose-a:decoration-accent/40 prose-a:underline-offset-4 hover:prose-a:decoration-accent
                   prose-blockquote:border-accent prose-blockquote:bg-bg-elevated prose-blockquote:rounded-e-2xl prose-blockquote:py-1
                   prose-code:rounded-md prose-code:bg-bg-elevated prose-code:px-1.5 prose-code:py-0.5 prose-code:text-accent prose-code:before:content-none prose-code:after:content-none
                   prose-pre:rounded-2xl prose-pre:border prose-pre:border-border prose-pre:bg-[#0d0d0f] prose-pre:shadow-inner
@@ -196,7 +202,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
               />
             </div>
 
-            <TableOfContents />
+            <TableOfContents headings={headings} />
           </div>
         </div>
       </article>
@@ -224,6 +230,17 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         }
         prevLabel={t("prevArticle")}
         nextLabel={t("nextArticle")}
+      />
+
+      <RelatedContent
+        heading={t("related")}
+        items={relatedItems(article, allArticles).map((a) => ({
+          slug: a.slug,
+          href: `/blog/${a.slug}`,
+          title: isRtl ? a.titleAr : a.titleEn,
+          label: a.tags[0] ? blogCategoryLabel(a.tags[0], locale) : t("heading"),
+          coverImage: a.coverImage,
+        }))}
       />
 
       <CTABanner />

@@ -1,9 +1,18 @@
 "use client";
 
+import { publishCounts, useLiveCounts } from "@/lib/live-counters";
+import { readStorage, removeStorage, writeStorage } from "@/lib/safe-storage";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useState, useSyncExternalStore } from "react";
+
+/** Another tab liking the same piece updates this one. */
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
 
 interface LikeButtonProps {
   /** Content slug — counters are keyed by (type, slug) */
@@ -25,16 +34,25 @@ export function LikeButton({
   variant = "pill",
   className,
 }: LikeButtonProps) {
-  const [liked, setLiked] = useState(false);
-  const [count, setCount] = useState(initialCount);
+  const t = useTranslations("a11y");
+  const key = `liked:${type}:${slug}`;
+  // What this browser remembers (false on the server and before hydration),
+  // and, once the visitor clicks, what they just chose.
+  const remembered = useSyncExternalStore(
+    subscribeToStorage,
+    () => readStorage("local", key) !== null,
+    () => false
+  );
+  const [choice, setLiked] = useState<boolean | null>(null);
+  const liked = choice ?? remembered;
+  // The prerendered number until the live one arrives; a click overrides both.
+  const live = useLiveCounts(type, slug);
+  const [clicked, setCount] = useState<number | null>(null);
+  const count = clicked ?? live?.likes ?? initialCount;
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (localStorage.getItem(`liked:${type}:${slug}`)) setLiked(true);
-  }, [type, slug]);
-
   const toggleLike = async (e: React.MouseEvent) => {
-    e.preventDefault(); // cards wrap this in a Link
+    e.preventDefault();
     e.stopPropagation();
     if (loading) return;
     setLoading(true);
@@ -42,7 +60,7 @@ export function LikeButton({
     const prevLiked = liked;
     const prevCount = count;
     setLiked(!prevLiked);
-    setCount((c) => Math.max(0, prevLiked ? c - 1 : c + 1));
+    setCount(Math.max(0, prevLiked ? prevCount - 1 : prevCount + 1));
 
     try {
       const res = await fetch("/api/track", {
@@ -57,8 +75,11 @@ export function LikeButton({
       if (!res.ok) throw new Error("track failed");
       const data = await res.json();
       setCount(data.likes);
-      if (!prevLiked) localStorage.setItem(`liked:${type}:${slug}`, "1");
-      else localStorage.removeItem(`liked:${type}:${slug}`);
+      publishCounts(type, slug, data);
+      // A failed write (blocked storage) must not roll the like back: the
+      // server already counted it, and a second click would count it twice.
+      if (!prevLiked) writeStorage("local", key, "1");
+      else removeStorage("local", key);
     } catch {
       setLiked(prevLiked);
       setCount(prevCount);
@@ -96,7 +117,8 @@ export function LikeButton({
       <button
         onClick={toggleLike}
         disabled={loading}
-        aria-label={liked ? "Unlike" : "Like"}
+        aria-label={liked ? t("unlike") : t("like")}
+        aria-pressed={liked}
         className={cn(
           "group/like flex h-10 w-10 cursor-pointer items-center justify-center rounded-full",
           "bg-white/95 shadow-md backdrop-blur-sm transition-all duration-200",
@@ -114,7 +136,8 @@ export function LikeButton({
     <button
       onClick={toggleLike}
       disabled={loading}
-      aria-label={liked ? "Unlike" : "Like"}
+      aria-label={liked ? t("unlike") : t("like")}
+      aria-pressed={liked}
       className={cn(
         "group/like flex cursor-pointer items-center justify-center gap-2 rounded-full border px-4 py-2 transition-colors",
         "border-border bg-surface/60 backdrop-blur-md hover:border-accent/40",

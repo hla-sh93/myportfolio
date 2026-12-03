@@ -25,9 +25,9 @@ export interface RateLimitResult {
  */
 const isDev = process.env.NODE_ENV === "development";
 
-function createMockRateLimiter(): { limit: (_id: string) => Promise<RateLimitResult> } {
+function createMockRateLimiter(): { limit: (id: string) => Promise<RateLimitResult> } {
   return {
-    async limit(_id: string): Promise<RateLimitResult> {
+    async limit(): Promise<RateLimitResult> {
       return {
         success: true,
         limit: Infinity,
@@ -101,10 +101,6 @@ function createMemoryRateLimiter(
 // Rate limiter factory
 // ---------------------------------------------------------------------------
 
-type RateLimiterInstance = ReturnType<typeof Ratelimit.prototype.limit> extends Promise<infer R>
-  ? { limit: (id: string) => Promise<R> }
-  : never;
-
 function createRateLimiter(
   requests: number,
   window: Parameters<typeof Ratelimit.slidingWindow>[1],
@@ -157,6 +153,25 @@ export const likeRateLimit = createRateLimiter(10, "1 m");
  * Provides a broad ceiling for all other API routes.
  */
 export const apiRateLimit = createRateLimiter(100, "1 m");
+
+/**
+ * Admin sign-in, three tiers:
+ *
+ * - per IP: 10 attempts per quarter hour, whatever the address;
+ * - per IP and address: 5 per quarter hour, the tier a guesser at the admin
+ *   address meets first;
+ * - per address from anywhere: 200 a day, a last brake on a distributed
+ *   guess.
+ *
+ * The address-only tier used to be 20 an hour: anyone who knew the admin
+ * address could lock the admin out from a single machine. Now a lock-out
+ * takes 200 attempts a day from many addresses (each IP stops at 10 per
+ * quarter hour), while 200 bcrypt-cost guesses a day are no threat to a
+ * real password.
+ */
+export const loginIpRateLimit = createRateLimiter(10, "15 m");
+export const loginIpEmailRateLimit = createRateLimiter(5, "15 m");
+export const loginEmailRateLimit = createRateLimiter(200, "1 d");
 
 // ---------------------------------------------------------------------------
 // Helper — get client identifier for rate limiting

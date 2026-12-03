@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -66,3 +67,8 @@ build.log
 # Blog cover generator: cached webfonts + the review contact sheet
 scripts/.fontcache/
 blog-covers-contact-sheet.webp
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/

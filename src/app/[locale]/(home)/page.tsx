@@ -50,19 +50,32 @@ export default async function Home({
       <ViewTracker type="page" slug="home" />
       {/* Drake split shell: fixed identity card + scrolling content column.
           The split only pays off with a wide content column, so it starts
-          at xl; below that the card stacks on top at a comfortable width. */}
+          at xl.
+
+          DOM order is headline, featured work, profile card, then the rest,
+          which is the phone order: the card used to come first, pushing the
+          headline to the bottom of the first screen and the work far below.
+          On xl the grid puts the card back in its sticky left column
+          (spanning all three rows; the 1fr row absorbs its height), without
+          changing the reading or tab order. */}
       <div className="mx-auto max-w-[1440px] px-4 pt-6 md:px-6 lg:px-8 xl:pt-10">
-        <div className="xl:grid xl:grid-cols-[420px_minmax(0,1fr)] xl:items-start xl:gap-14 2xl:grid-cols-[460px_minmax(0,1fr)] 2xl:gap-16">
-          <div className="no-scrollbar mx-auto mb-8 w-full max-w-md xl:sticky xl:top-[calc(var(--navbar-height)+16px)] xl:mb-0 xl:max-h-[calc(100vh-var(--navbar-height)-32px)] xl:max-w-none xl:overflow-y-auto">
+        <div className="xl:grid xl:grid-cols-[420px_minmax(0,1fr)] xl:grid-rows-[auto_auto_1fr] xl:items-start xl:gap-x-14 2xl:grid-cols-[460px_minmax(0,1fr)] 2xl:gap-x-16">
+          <div className="min-w-0 xl:col-start-2 xl:row-start-1">
+            <HomeIntro stats={stats} />
+          </div>
+
+          <div className="min-w-0 xl:col-start-2 xl:row-start-2">
+            <FeaturedProjects projects={featured} />
+          </div>
+
+          <div className="no-scrollbar mx-auto mb-4 w-full max-w-md xl:sticky xl:top-[calc(var(--navbar-height)+16px)] xl:col-start-1 xl:row-span-3 xl:row-start-1 xl:mb-0 xl:max-h-[calc(100vh-var(--navbar-height)-32px)] xl:max-w-none xl:overflow-y-auto">
             <ProfileCard />
           </div>
 
-          <div className="min-w-0">
-            <HomeIntro stats={stats} />
+          <div className="min-w-0 xl:col-start-2 xl:row-start-3">
             <ToolsMarquee />
             <AboutSnippet />
             <Services counts={categoryCounts} />
-            <FeaturedProjects projects={featured} />
             <LatestBlog articles={articles} />
             <CTABanner contained />
           </div>

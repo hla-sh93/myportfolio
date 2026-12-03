@@ -143,7 +143,11 @@ export function HighlightsEditor({ initial }: { initial: StoredStat[] }) {
           disabled={pending || !dirty}
           onClick={() =>
             start(async () => {
-              await saveStatsAction(stats);
+              const res = await saveStatsAction(stats);
+              if (!res.ok) {
+                toast({ title: res.error, variant: "error" });
+                return;
+              }
               toast({ title: "Highlights saved", variant: "success" });
               router.refresh();
             })

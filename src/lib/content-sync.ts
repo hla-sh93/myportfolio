@@ -11,11 +11,15 @@
  * The JSON is imported statically rather than read from disk, because files
  * outside public/ are not guaranteed to survive into a serverless bundle.
  *
- * Upsert only — nothing is deleted, so rows created in the panel survive an
- * import of the repo content.
+ * Two modes, chosen by the admin in a confirm step:
+ * - "missing" (the default) adds only entries the database does not have,
+ *   matched by id or slug, so nothing edited in the panel is touched;
+ * - "overwrite" also replaces existing entries with the repo version. Even
+ *   then gallery items added in the panel are kept, and nothing is deleted.
  */
 import "server-only";
 import {
+  listDatabaseKeys,
   upsertArticle,
   upsertProject,
   type StoredArticle,
@@ -24,36 +28,63 @@ import {
 import projectsJson from "../../data/projects.json";
 import articlesJson from "../../data/articles.json";
 
+export type SyncMode = "missing" | "overwrite";
+
 export type SyncReport = {
-  projects: number;
-  articles: number;
+  mode: SyncMode;
+  created: number;
+  updated: number;
+  skipped: number;
   failed: string[];
 };
 
-export async function syncContentFromBundle(): Promise<SyncReport> {
-  const report: SyncReport = { projects: 0, articles: 0, failed: [] };
+type Keyed = { id: string; slug: string };
 
-  for (const project of projectsJson as unknown as StoredProject[]) {
-    try {
-      await upsertProject(project);
-      report.projects++;
-    } catch (error) {
-      report.failed.push(
-        `project ${project.slug}: ${error instanceof Error ? error.message : String(error)}`
-      );
+function indexKeys(rows: Keyed[]) {
+  return { ids: new Set(rows.map((r) => r.id)), slugs: new Set(rows.map((r) => r.slug)) };
+}
+
+export async function syncContentFromBundle(mode: SyncMode = "missing"): Promise<SyncReport> {
+  const report: SyncReport = { mode, created: 0, updated: 0, skipped: 0, failed: [] };
+  const existing = await listDatabaseKeys();
+
+  async function importAll<T extends Keyed>(
+    kind: "project" | "article",
+    items: T[],
+    have: Keyed[],
+    write: (item: T) => Promise<void>
+  ) {
+    const { ids, slugs } = indexKeys(have);
+    for (const item of items) {
+      const exists = ids.has(item.id) || slugs.has(item.slug);
+      if (exists && mode === "missing") {
+        report.skipped++;
+        continue;
+      }
+      // The same slug under another id would be a second row for one URL;
+      // the unique index refuses it, and the reason belongs in the report.
+      if (exists && !ids.has(item.id)) {
+        report.failed.push(`${kind} ${item.slug}: the slug belongs to an entry created in the panel`);
+        continue;
+      }
+      try {
+        await write(item);
+        if (exists) report.updated++;
+        else report.created++;
+      } catch (error) {
+        report.failed.push(
+          `${kind} ${item.slug}: ${error instanceof Error ? error.message : String(error)}`
+        );
+      }
     }
   }
 
-  for (const article of articlesJson as unknown as StoredArticle[]) {
-    try {
-      await upsertArticle(article);
-      report.articles++;
-    } catch (error) {
-      report.failed.push(
-        `article ${article.slug}: ${error instanceof Error ? error.message : String(error)}`
-      );
-    }
-  }
+  await importAll("project", projectsJson as unknown as StoredProject[], existing.projects, (p) =>
+    upsertProject(p, { keepOtherMedia: true })
+  );
+  await importAll("article", articlesJson as unknown as StoredArticle[], existing.articles, (a) =>
+    upsertArticle(a)
+  );
 
   return report;
 }

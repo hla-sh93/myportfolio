@@ -1,13 +1,17 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site-url";
 
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+const BASE = SITE_URL;
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        // /api/og is the share card for anything added since the last card
+        // build; a crawler that honours robots.txt would otherwise show no
+        // image at all for those pages. The longer rule wins the tie.
+        allow: ["/", "/api/og"],
         disallow: ["/admin", "/api/"],
       },
     ],

@@ -91,7 +91,7 @@ export function ProfileCard() {
       {/* CTA */}
       <Link href="/contact" className="btn-pill w-full">
         <Mail size={16} aria-hidden />
-        {t("home.profile.hireMe")}
+        {t("common.startProject")}
       </Link>
 
       <p className="mt-5 text-center text-xs text-text-tertiary xl:mt-4">

@@ -1,37 +1,57 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* dark: follows the theme toggle (next-themes puts .dark on <html>), not the
+   OS setting, which is Tailwind v4's default. Without this, dark:prose-invert
+   on a light-themed page in a dark OS painted pale text on a white page. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ─── Design Tokens ─── */
 :root {
-  /* Accent — Burgundy / Wine Crimson (sampled from brand cover) */
-  --accent: #B91942;
-  --accent-hover: #9E1338;
-  --accent-deep: #6D061F;
-  --accent-light: rgba(185, 25, 66, 0.08);
-  --accent-glow: rgba(185, 25, 66, 0.28);
+  /* Accent — "Fluent": indigo into sky blue on deep navy.
+     --accent is the fill (white text on it clears 6:1); --accent-2 is the
+     second hue, used only in gradients, glows and large display type. */
+  --accent: #4F46E5;
+  --accent-hover: #4338CA;
+  --accent-text: #4338CA; /* 7.9:1 on white */
+  --accent-2: #0EA5E9;
+  /* The always-dark ground of the closing banner and share cards. */
+  --accent-deep: #0E1A3A;
+  --accent-light: rgba(79, 70, 229, 0.09);
+  --accent-glow: rgba(79, 70, 229, 0.24);
+  /* Heading gradient: both ends clear 3:1 as large text on the ground. */
+  --grad-text: linear-gradient(110deg, #4F46E5 10%, #0284C7 90%);
+  /* Button gradient: ends in a deep blue, not cyan, so white text stays
+     above 5.9:1 across the whole fill. */
+  --grad-fill: linear-gradient(110deg, #4F46E5, #0369A1);
 
-  /* Light Mode Surfaces (warm off-white to match the wine accent) */
-  --background: #FAF7F6;
-  --foreground: #1C1416;
+  /* Light Mode Surfaces (cool off-white under the navy text) */
+  --background: #F5F8FC;
+  --foreground: #0B1530;
   --surface: #FFFFFF;
   --surface-elevated: rgba(255, 255, 255, 0.72);
-  --surface-acrylic: rgba(250, 247, 246, 0.85);
+  --surface-acrylic: rgba(245, 248, 252, 0.85);
 
   /* Text */
-  --text-primary: #1C1416;
-  --text-secondary: #6E6367;
-  --text-tertiary: #9C9095;
+  --text-primary: #0B1530;
+  --text-secondary: #4A5874;
+  /* Real text (timeline roles, captions, card metadata) — 5.0:1. */
+  --text-tertiary: #5E6B86;
+  /* Form errors. Tailwind's red-400 was 2.6:1 here. */
+  --danger: #C81E1E;
 
   /* Borders — strong enough to read on the warm-white base (light-mode
      cards were near-invisible at 0.08) */
-  --border: rgba(28, 20, 22, 0.12);
-  --border-strong: rgba(28, 20, 22, 0.22);
-  --border-focus: rgba(185, 25, 66, 0.5);
+  --border: rgba(11, 21, 48, 0.12);
+  --border-strong: rgba(11, 21, 48, 0.22);
+  /* Form field underline: a boundary you must find, so 3:1 (3.4:1 here). */
+  --field-line: #7D879E;
+  --border-focus: rgba(79, 70, 229, 0.5);
 
   /* Glass */
   --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(28, 20, 22, 0.12);
-  --glass-shadow: 0 10px 34px rgba(28, 20, 22, 0.1);
+  --glass-border: rgba(11, 21, 48, 0.12);
+  --glass-shadow: 0 10px 34px rgba(11, 21, 48, 0.1);
   --glass-blur: 20px;
 
   /* Mica (Windows 11) */
@@ -57,43 +77,63 @@
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Category Colors — brand crimson owns UI/UX; others harmonize around it */
-  --cat-videos: #8b5cf6;
-  --cat-videos-bg: rgba(139, 92, 246, 0.1);
-  --cat-videos-border: rgba(139, 92, 246, 0.2);
-  --cat-graphic: #f59e0b;
-  --cat-graphic-bg: rgba(245, 158, 11, 0.1);
-  --cat-graphic-border: rgba(245, 158, 11, 0.2);
-  --cat-uiux: #e14a6d;
-  --cat-uiux-bg: rgba(225, 74, 109, 0.1);
-  --cat-uiux-border: rgba(225, 74, 109, 0.2);
-  --cat-websites: #60a5fa;
-  --cat-websites-bg: rgba(96, 165, 250, 0.1);
-  --cat-websites-border: rgba(96, 165, 250, 0.2);
+  /* Category badges: small text, so 4.5:1 on their own tint (5.7, 4.9,
+     4.8, 5.4 here). The old single set was 1.9–3.5:1 on the light theme. */
+  --cat-videos: #6D28D9;
+  --cat-videos-bg: rgba(109, 40, 217, 0.1);
+  --cat-videos-border: rgba(109, 40, 217, 0.25);
+  --cat-graphic: #92400E;
+  --cat-graphic-bg: rgba(146, 64, 14, 0.1);
+  --cat-graphic-border: rgba(146, 64, 14, 0.25);
+  --cat-uiux: #BE185D;
+  --cat-uiux-bg: rgba(190, 24, 93, 0.1);
+  --cat-uiux-border: rgba(190, 24, 93, 0.25);
+  --cat-websites: #1D4ED8;
+  --cat-websites-bg: rgba(29, 78, 216, 0.1);
+  --cat-websites-border: rgba(29, 78, 216, 0.25);
 }
 
-/* ─── Dark Mode — studio black with wine glow (the brand cover look) ─── */
+/* ─── Dark Mode — deep navy with an indigo-to-cyan glow ─── */
 .dark {
-  --background: #070607;
-  --foreground: #F7F4F5;
-  --surface: #141013;
-  --surface-elevated: rgba(24, 18, 21, 0.72);
-  --surface-acrylic: rgba(12, 10, 11, 0.88);
+  --background: #081120;
+  --foreground: #F1F6FF;
+  --surface: #0F1B30;
+  --surface-elevated: rgba(15, 27, 48, 0.72);
+  --surface-acrylic: rgba(8, 17, 32, 0.88);
 
-  --accent: #D62049;
-  --accent-hover: #E64A6E;
-  --accent-deep: #6D061F;
-  --accent-light: rgba(214, 32, 73, 0.14);
-  --accent-glow: rgba(214, 32, 73, 0.32);
+  --accent: #5B5BF0; /* white text 5.0:1 */
+  --accent-hover: #4848DC; /* darkens, as in the light theme: 6.5:1 */
+  --accent-text: #7CCBFF; /* 10.7:1 on the ground */
+  --accent-2: #38D6F5;
+  --accent-deep: #0B1730;
+  --accent-light: rgba(91, 91, 240, 0.16);
+  --accent-glow: rgba(91, 91, 240, 0.36);
+  --grad-text: linear-gradient(110deg, #8B8BFF 10%, #38D6F5 90%);
+  --grad-fill: linear-gradient(110deg, #5B5BF0, #0B72B5);
 
-  --text-primary: #F7F4F5;
-  --text-secondary: #A39A9E;
-  --text-tertiary: #6B6266;
+  --text-primary: #F1F6FF;
+  --text-secondary: #A6B4CC;
+  --text-tertiary: #8794AD;
+  --danger: #F87171;
 
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(214, 32, 73, 0.6);
+  --field-line: #64728E; /* 3.6:1 on surface, 3.9:1 on the page */
+  --cat-videos: #A78BFA;
+  --cat-videos-bg: rgba(167, 139, 250, 0.12);
+  --cat-videos-border: rgba(167, 139, 250, 0.3);
+  --cat-graphic: #FBBF24;
+  --cat-graphic-bg: rgba(251, 191, 36, 0.12);
+  --cat-graphic-border: rgba(251, 191, 36, 0.3);
+  --cat-uiux: #F472B6;
+  --cat-uiux-bg: rgba(244, 114, 182, 0.12);
+  --cat-uiux-border: rgba(244, 114, 182, 0.3);
+  --cat-websites: #60A5FA;
+  --cat-websites-bg: rgba(96, 165, 250, 0.12);
+  --cat-websites-border: rgba(96, 165, 250, 0.3);
+  --border-focus: rgba(91, 91, 240, 0.6);
 
-  --glass-bg: rgba(28, 28, 30, 0.72);
+  --glass-bg: rgba(15, 27, 48, 0.72);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 
@@ -117,6 +157,10 @@
   --color-border-focus: var(--border-focus);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-2: var(--accent-2);
+  --color-accent-deep: var(--accent-deep);
+  --color-danger: var(--danger);
   --color-accent-light: var(--accent-light);
   --color-accent-glow: var(--accent-glow);
   --color-text-primary: var(--text-primary);
@@ -158,6 +202,17 @@ select option {
   color: var(--text-primary);
 }
 
+/* Accent as text goes through --accent-text, whatever the theme. The fill
+   colour that bg-accent uses is too dark as small text on the dark ground;
+   this rule is unlayered on purpose so it beats the generated utility, and
+   bg-accent, border-accent and the rest keep --accent. */
+.text-accent,
+.hover\:text-accent:hover,
+.group:hover .group-hover\:text-accent,
+.prose-a\:text-accent a {
+  color: var(--accent-text);
+}
+
 /* ─── Base Styles ─── */
 body {
   background: var(--background);
@@ -176,11 +231,12 @@ body {
   overflow-x: hidden;
 }
 
-/* Studio backdrop: never a flat black/white — a faint wine radial at the top
-   gives every page atmospheric depth (brand cover language). */
+/* Backdrop: never flat — an indigo glow from one top corner and a sky-blue
+   one from the other give every page depth. */
 body {
   background:
-    radial-gradient(90% 48% at 50% -12%, var(--accent-light) 0%, transparent 60%),
+    radial-gradient(70% 45% at 85% -10%, var(--accent-glow) 0%, transparent 60%),
+    radial-gradient(60% 40% at 10% -5%, color-mix(in srgb, var(--accent-2) 20%, transparent) 0%, transparent 60%),
     var(--background);
 }
 
@@ -212,9 +268,18 @@ body {
   letter-spacing: 0;
 }
 
-/* Arabic display type: tighter tracking hurts Arabic ligatures — reset it */
+/* Arabic type: tracking in either direction pulls its ligatures apart, so
+   every tracked label — utilities and the pill/chip classes alike — loses
+   it in RTL. (Uppercase is a no-op on Arabic and can stay.) */
 [dir="rtl"] .tracking-tight,
-[dir="rtl"] .tracking-tighter {
+[dir="rtl"] .tracking-tighter,
+[dir="rtl"] .tracking-wide,
+[dir="rtl"] .tracking-wider,
+[dir="rtl"] .tracking-widest,
+[dir="rtl"] [class*="tracking-["],
+[dir="rtl"] .chip-label,
+[dir="rtl"] .btn-pill,
+[dir="rtl"] .section-label {
   letter-spacing: 0;
 }
 
@@ -281,11 +346,36 @@ body {
 /* ─── Selection ─── */
 ::selection { background: var(--accent); color: white; }
 
-/* ─── Focus ─── */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+/* ─── Focus ───
+   In the base layer, so a component's own focus utilities win over it; an
+   unlayered rule beat them all, which doubled the ring on cards. It also
+   set a border-radius, which turned every focused pill into a rectangle. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* "Skip to content": the first thing Tab reaches, visible only then. */
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-200%);
+  opacity: 0;
+  transition: transform 0.2s, opacity 0.2s;
+}
+.skip-link:focus-visible {
+  transform: none;
+  opacity: 1;
+  outline-offset: 4px;
 }
 
 /* ─── Smooth Scroll ─── */
@@ -347,7 +437,7 @@ html {
 
 /* ─── Studio Layer ───
    Utilities that give the site its design-studio character:
-   blueprint grid, wine glow, outlined display type, marquee. */
+   blueprint grid, accent glow, outlined display type, marquee. */
 
 /* Fine blueprint grid (like the brand cover) */
 .bg-grid {
@@ -357,13 +447,11 @@ html {
   background-size: 56px 56px;
 }
 
-/* Soft radial wine glow — position with utility classes */
+/* Soft two-tone accent glow — position with utility classes */
 .glow-accent {
-  background: radial-gradient(
-    ellipse at center,
-    var(--accent-glow) 0%,
-    transparent 65%
-  );
+  background:
+    radial-gradient(ellipse at 30% 40%, var(--accent-glow) 0%, transparent 60%),
+    radial-gradient(ellipse at 75% 60%, color-mix(in srgb, var(--accent-2) 28%, transparent) 0%, transparent 60%);
 }
 
 /* Tool marquee — one seamless loop (content duplicated in markup) */
@@ -386,8 +474,27 @@ html {
     transparent
   );
 }
+/* Auto-moving content must be stoppable: the button, a hover, or a focus
+   inside all hold it. */
+.marquee-paused,
+.marquee-mask:hover .animate-marquee,
+.marquee-mask:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee { animation: none; }
+}
+
+/* Entrance that runs from the first paint, with no JavaScript in the way.
+   framer-motion's initial={{opacity:0}} is server-rendered as opacity:0 and
+   stays so until hydration; the hero uses this instead, so its heading is
+   painted at once. The global reduced-motion rule cuts it to nothing. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ─── Studio Cards & Effects (ui-ux-pro-max: Modern Dark Cinema recipe) ─── */
@@ -411,7 +518,7 @@ html {
   animation: blob-drift 18s ease-in-out infinite;
 }
 
-/* Hairline studio card: gradient surface, top-edge highlight, lift + wine glow */
+/* Hairline studio card: gradient surface, top-edge highlight, lift + accent glow */
 .card-studio {
   position: relative;
   border-radius: var(--radius-lg);
@@ -501,7 +608,7 @@ html {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .section-label::before {
   content: "";
@@ -739,7 +846,7 @@ html {
     border-color 0.3s var(--ease-expo);
 }
 .tech-badge:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 .tech-badge svg {
@@ -758,7 +865,7 @@ html {
   direction: ltr;
 }
 
-/* Display heading with a burgundy word:
+/* Display heading with a gradient word:
    <h2 class="title-display">… <span>accent</span></h2>
    Bold per user feedback (300 read too faint, esp. in Tajawal). */
 .title-display {
@@ -767,8 +874,17 @@ html {
   letter-spacing: -0.01em;
   color: var(--text-primary);
 }
+/* The accent line of a display heading is gradient type. The padding keeps
+   the clipped background tall enough for Arabic marks above and below the
+   line ("أ" lost its hamza without it). */
 .title-display span {
-  color: var(--accent);
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-block: 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 [dir="rtl"] .title-display {
   letter-spacing: 0;
@@ -791,26 +907,39 @@ html {
   width: 100%;
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--field-line);
   border-radius: 0;
   padding: 0.375rem 0 0.625rem;
   font-size: 1.125rem;
   color: var(--text-primary);
-  transition: border-color 0.25s var(--ease-expo);
+  transition:
+    border-color 0.25s var(--ease-expo),
+    box-shadow 0.25s var(--ease-expo);
 }
 .input-line::placeholder {
   color: var(--text-tertiary);
 }
+/* Focus thickens the line to 2px (the shadow adds one below the border,
+   so nothing shifts). The error colour comes from aria-invalid: it was a
+   Tailwind class before, and this unlayered rule always beat it, so the
+   red line never showed. */
 .input-line:focus {
   outline: none;
   border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 0 var(--accent);
+}
+.input-line[aria-invalid="true"] {
+  border-bottom-color: var(--danger);
+}
+.input-line[aria-invalid="true"]:focus {
+  box-shadow: 0 1px 0 0 var(--danger);
 }
 /* keep the global focus ring off these — the underline is the focus cue */
 .input-line:focus-visible {
   outline: none;
 }
 
-/* Drake resume timeline — thin rail + dot that warms to burgundy */
+/* Drake resume timeline — thin rail + dot that warms to the accent */
 .resume-item {
   position: relative;
   padding-inline-start: 4rem;
@@ -864,7 +993,7 @@ html {
     transform 0.3s var(--ease-expo);
 }
 .icon-ring:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
   transform: translateY(-2px);
 }
@@ -876,8 +1005,8 @@ html {
   justify-content: center;
   gap: 0.625rem;
   border-radius: 9999px;
-  border: 2px solid var(--accent);
-  background: var(--accent);
+  border: 2px solid transparent;
+  background: var(--grad-fill) border-box;
   color: #fff;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -892,7 +1021,17 @@ html {
 }
 .btn-pill:hover {
   background: transparent;
-  color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* Solid accent pills (navbar and footer CTAs) take the same gradient; the
+   hover darkens it to the plain hover fill. */
+.bg-accent.text-white {
+  background-image: var(--grad-fill);
+}
+.bg-accent.text-white:hover {
+  background-image: none;
 }
 .btn-pill:active {
   transform: scale(0.97);
@@ -905,7 +1044,7 @@ html {
 }
 .btn-pill-ghost:hover {
   background: transparent;
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   color: var(--accent);
 }
 
@@ -1107,11 +1246,18 @@ html {
 
 /* ─── Loading Layer ───
    Three pieces, all built on the same tokens as the rest of the site:
-   1. `.skeleton`      — the placeholder block every route skeleton is made of
+   1. `.skeleton`      — the placeholder block (admin panel loading screen)
    2. `.intro-loader`  — the once-per-session brand curtain
    3. `.route-bar`     — the hairline progress bar during route changes
    Everything animates transform / opacity / clip-path only, so each one
-   stays on the compositor and costs no layout work. */
+   stays on the compositor and costs no layout work.
+
+   The public pages have no loading.tsx on purpose. They are prerendered,
+   and React outlines a large Suspense boundary even when its content is
+   ready: the page shipped as a skeleton with the real content hidden until
+   an inline script swapped it in. Without JavaScript nothing but the
+   skeleton ever showed, and with it mobile LCP was up to ~600 ms later
+   (blog 1236 -> 644 ms, throttled). The route bar covers navigation. */
 
 /* ── 1. Skeleton block ── */
 @keyframes skeleton-sweep {
@@ -1239,7 +1385,7 @@ html[data-intro="on"] .intro-loader {
   align-items: center;
   justify-content: center;
 }
-/* wine light pooled behind the wordmark — breathes slowly so the screen is
+/* accent light pooled behind the wordmark — breathes slowly so the screen is
    never static, at zero layout cost (opacity + transform only) */
 .intro-center::before {
   content: "";

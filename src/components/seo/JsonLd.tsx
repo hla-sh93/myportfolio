@@ -1,11 +1,29 @@
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+import { SITE_URL } from "@/lib/site-url";
 
-/** Renders a JSON-LD script tag. Data is authored server-side only. */
+const BASE = SITE_URL;
+
+/**
+ * Stable ids tie the graph together: every page's WebSite, article and
+ * project points at the same Person, instead of each script describing a
+ * new, unconnected one. The Person id carries no locale, since it is one person.
+ */
+const PERSON_ID = `${BASE}/#person`;
+const websiteId = (locale: string) => `${BASE}/${locale}#website`;
+const person = { "@id": PERSON_ID };
+
+/** A cover may live on Blob storage already; only a path gets the site prefix. */
+const absolute = (url: string) => (url.startsWith("/") ? `${BASE}${url}` : url);
+
+/**
+ * Renders a JSON-LD script tag. The data is authored in the admin, so "<"
+ * is escaped: a "</script>" inside a title would otherwise end the tag and
+ * let the rest of the string run as markup.
+ */
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }
@@ -15,6 +33,7 @@ export function personSchema(locale: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": PERSON_ID,
     name: isAr ? "حلا شندية" : "Hla Shindeah",
     alternateName: isAr ? "Hla Shindeah" : "حلا شندية",
     jobTitle: isAr
@@ -47,6 +66,9 @@ export function websiteSchema(locale: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": websiteId(locale),
+    publisher: person,
+    author: person,
     name: isAr
       ? "حلا شندية — مصممة UI/UX ومطوّرة واجهات أمامية"
       : "Hla Shindeah — Senior UI/UX Designer & Front-End Developer",
@@ -65,19 +87,25 @@ export function creativeWorkSchema(
     descEn: string;
     coverImage: string;
     publishedAt: Date | string;
+    updatedAt?: Date | string;
   }
 ) {
   const isAr = locale === "ar";
+  const url = `${BASE}/${locale}/projects/detail/${p.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
+    "@id": `${url}#work`,
     name: isAr ? p.titleAr : p.titleEn,
     description: isAr ? p.descAr : p.descEn,
-    url: `${BASE}/${locale}/projects/detail/${p.slug}`,
-    image: `${BASE}${p.coverImage}`,
+    url,
+    image: absolute(p.coverImage),
     datePublished: new Date(p.publishedAt).toISOString(),
+    dateModified: new Date(p.updatedAt ?? p.publishedAt).toISOString(),
     inLanguage: isAr ? "ar" : "en",
-    author: { "@type": "Person", name: isAr ? "حلا شندية" : "Hla Shindeah" },
+    creator: person,
+    author: person,
+    isPartOf: { "@id": websiteId(locale) },
   };
 }
 
@@ -91,21 +119,43 @@ export function articleSchema(
     excerptEn: string;
     coverImage: string;
     publishedAt: Date | string;
+    updatedAt?: Date | string;
     tags: string[];
   }
 ) {
   const isAr = locale === "ar";
+  const url = `${BASE}/${locale}/blog/${a.slug}`;
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    // BlogPosting, the Article subtype for a blog entry.
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
     headline: isAr ? a.titleAr : a.titleEn,
     description: isAr ? a.excerptAr : a.excerptEn,
-    url: `${BASE}/${locale}/blog/${a.slug}`,
-    image: `${BASE}${a.coverImage}`,
+    url,
+    mainEntityOfPage: url,
+    image: absolute(a.coverImage),
     datePublished: new Date(a.publishedAt).toISOString(),
+    dateModified: new Date(a.updatedAt ?? a.publishedAt).toISOString(),
     keywords: a.tags.join(", "),
     inLanguage: isAr ? "ar" : "en",
-    author: { "@type": "Person", name: isAr ? "حلا شندية" : "Hla Shindeah" },
+    author: person,
+    publisher: person,
+    isPartOf: { "@id": websiteId(locale) },
+  };
+}
+
+/** The About page is the profile of the site's Person. */
+export function profilePageSchema(locale: string) {
+  const url = `${BASE}/${locale}/about`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${url}#page`,
+    url,
+    inLanguage: locale === "ar" ? "ar" : "en",
+    mainEntity: person,
+    isPartOf: { "@id": websiteId(locale) },
   };
 }
 

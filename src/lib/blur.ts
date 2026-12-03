@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { SITE_URL } from "@/lib/site-url";
 
 /**
  * The blurred stand-in `next/image` paints while the real file downloads.
@@ -67,11 +68,7 @@ export async function blurForUrl(url: string): Promise<string | null> {
     ? ((await readLocal(url)) ??
       // public/ is not always on the serverless filesystem, so fall back to
       // asking the site for its own file.
-      (process.env.NEXT_PUBLIC_SITE_URL
-        ? await fetchRemote(
-            `${process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")}${url}`
-          )
-        : null))
+      (await fetchRemote(`${SITE_URL}${url}`)))
     : /^https?:\/\//.test(url)
       ? await fetchRemote(url)
       : null;

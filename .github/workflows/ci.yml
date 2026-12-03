@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Placeholders so the build exercises the real code paths. No database:
+      # content comes from data/*.json, as in a fresh local checkout.
+      NEXT_PUBLIC_SITE_URL: https://example.invalid
+      AUTH_SECRET: ci-only-not-a-secret-ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-fund
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Critical advisories in shipped dependencies fail the run.
+      - run: npm audit --omit=dev --audit-level=critical
+      # High ones are listed but do not fail it: today they are all in the
+      # Prisma CLI and the Tailwind typography plugin (build-time only), and
+      # npm's only offered "fix" is a major downgrade.
+      - run: npm audit --omit=dev --audit-level=high || true

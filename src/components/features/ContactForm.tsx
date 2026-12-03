@@ -4,30 +4,59 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
-import { contactSchema, ContactSubject } from "@/lib/validations";
-import type { z } from "zod";
+import { buildContactSchema, ContactSubject, type ContactFormData } from "@/lib/validations";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
 
 // The reCAPTCHA token is produced during submit, so the client-side resolver
 // must not require it — otherwise validation fails on an invisible field and
 // the form silently does nothing. The server still validates the full schema.
-const contactFormSchema = contactSchema.omit({ recaptchaToken: true });
-type ContactFormValues = z.infer<typeof contactFormSchema>;
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+type ContactFormValues = Omit<ContactFormData, "recaptchaToken">;
+
+interface Grecaptcha {
+  ready(callback: () => void): void;
+  execute(siteKey: string, options: { action: string }): Promise<string>;
+}
 
 declare global {
   interface Window {
-    grecaptcha: any;
+    grecaptcha?: Grecaptcha;
   }
 }
 
 export function ContactForm() {
   const t = useTranslations("contact.form");
+  const tv = useTranslations("contact.form.validation");
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  // The rules in the page's language; the server keeps its own wording.
+  const contactFormSchema = useMemo(
+    () =>
+      buildContactSchema({
+        nameRequired: tv("nameRequired"),
+        nameMin: tv("nameMin"),
+        nameMax: tv("nameMax"),
+        emailRequired: tv("emailRequired"),
+        emailInvalid: tv("emailInvalid"),
+        emailMax: tv("emailMax"),
+        subjectInvalid: tv("subjectInvalid"),
+        messageRequired: tv("messageRequired"),
+        messageMin: tv("messageMin"),
+        messageMax: tv("messageMax"),
+      }).omit({ recaptchaToken: true }),
+    [tv]
+  );
+  // Not rendered, so reading the document on the client's first render
+  // cannot cause a hydration mismatch.
+  const [recaptchaLoaded, setRecaptchaLoaded] = useState(
+    () => typeof document !== "undefined" && !!document.querySelector('script[src*="recaptcha/api.js"]')
+  );
+  const [recaptchaFailed, setRecaptchaFailed] = useState(false);
 
   const siteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY;
 
@@ -51,17 +80,15 @@ export function ContactForm() {
   useEffect(() => {
     if (!siteKey) return;
     
-    // Check if script already exists to avoid duplicates
-    if (document.querySelector('script[src*="recaptcha/api.js"]')) {
-      setRecaptchaLoaded(true);
-      return;
-    }
+    // Already on the page (another visit to this form): nothing to load.
+    if (document.querySelector('script[src*="recaptcha/api.js"]')) return;
 
     const script = document.createElement("script");
     script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;
     script.async = true;
     script.defer = true;
     script.onload = () => setRecaptchaLoaded(true);
+    script.onerror = () => setRecaptchaFailed(true);
     document.body.appendChild(script);
 
     return () => {
@@ -69,16 +96,20 @@ export function ContactForm() {
     };
   }, [siteKey]);
 
-  const executeRecaptcha = async (): Promise<string> => {
-    if (!siteKey || !window.grecaptcha || !recaptchaLoaded) {
-      // Return dummy token if recaptcha isn't configured, so we don't block development
-      return "dummy-token";
-    }
+  /**
+   * null: reCAPTCHA is not configured, nothing to send. "": configured but
+   * unavailable (blocked, offline, not loaded yet) — the submit stops with a
+   * message rather than sending a token the route is bound to refuse.
+   */
+  const executeRecaptcha = async (): Promise<string | null> => {
+    if (!siteKey) return null;
+    const api = window.grecaptcha;
+    if (recaptchaFailed || !recaptchaLoaded || !api) return "";
 
     return new Promise((resolve) => {
-      window.grecaptcha.ready(async () => {
+      api.ready(async () => {
         try {
-          const token = await window.grecaptcha.execute(siteKey, { action: "submit" });
+          const token = await api.execute(siteKey, { action: "submit" });
           resolve(token);
         } catch (error) {
           console.error("reCAPTCHA execution error:", error);
@@ -90,20 +121,22 @@ export function ContactForm() {
 
   const onSubmit = async (data: ContactFormValues) => {
     setIsSubmitting(true);
+    setFailure(null);
     try {
       // 1. Get fresh token (added here because it's not a form field)
       const token = await executeRecaptcha();
+      if (token === "") throw new Error(t("verificationUnavailable"));
 
       // 2. Submit to API
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, recaptchaToken: token }),
+        body: JSON.stringify({ ...data, ...(token ? { recaptchaToken: token } : {}) }),
       });
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || "Failed to send message");
+        throw new Error(errorData.error || t("errorDescription"));
       }
 
       toast({
@@ -111,21 +144,41 @@ export function ContactForm() {
         description: t("successDescription"),
         variant: "success",
       });
-      
+      // The toast leaves after four seconds; the confirmation stays until
+      // the next message is started.
+      setSent(true);
       reset();
-    } catch (error: any) {
-      toast({
-        title: t("errorTitle"),
-        description: error.message || t("errorDescription"),
-        variant: "error",
-      });
+    } catch (error) {
+      // Stays on the form until the next edit, like the confirmation: a
+      // four-second toast was the only sign the message had not gone.
+      setFailure((error instanceof Error && error.message) || t("errorDescription"));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      onChange={() => {
+        if (sent) setSent(false);
+        if (failure) setFailure(null);
+      }}
+      // The styled, translated errors do the job; the browser's own bubbles
+      // would pre-empt them in whatever language the browser speaks.
+      noValidate
+      className="space-y-6"
+    >
+      {sent && (
+        <div
+          role="status"
+          className="rounded-2xl border border-accent/30 bg-accent-light px-5 py-4"
+        >
+          <p className="font-semibold text-text-primary">{t("successTitle")}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t("successDescription")}</p>
+        </div>
+      )}
+
       {/* Honeypot field (hidden from screen readers and visual layout) */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website URL (leave empty)</label>
@@ -143,6 +196,8 @@ export function ContactForm() {
           variant="line"
           label={t("name")}
           placeholder={t("namePlaceholder")}
+          autoComplete="name"
+          aria-required="true"
           error={errors.name?.message}
           {...register("name")}
           disabled={isSubmitting}
@@ -152,6 +207,9 @@ export function ContactForm() {
           label={t("email")}
           type="email"
           placeholder={t("emailPlaceholder")}
+          autoComplete="email"
+          inputMode="email"
+          aria-required="true"
           error={errors.email?.message}
           {...register("email")}
           disabled={isSubmitting}
@@ -168,6 +226,7 @@ export function ContactForm() {
         <select
           id="subject"
           className="input-line cursor-pointer bg-transparent"
+          aria-invalid={Boolean(errors.subject)}
           {...register("subject")}
           disabled={isSubmitting}
         >
@@ -176,7 +235,7 @@ export function ContactForm() {
           <option value={ContactSubject.GENERAL}>{t("subjectOptions.general")}</option>
         </select>
         {errors.subject && (
-          <p role="alert" className="text-xs text-red-400 mt-1">
+          <p role="alert" className="text-xs text-danger mt-1">
             {errors.subject.message}
           </p>
         )}
@@ -187,10 +246,18 @@ export function ContactForm() {
         label={t("message")}
         placeholder={t("messagePlaceholder")}
         rows={5}
+        aria-required="true"
         error={errors.message?.message}
         {...register("message")}
         disabled={isSubmitting}
       />
+
+      {failure && (
+        <div role="alert" className="rounded-2xl border border-danger/40 bg-danger/10 px-5 py-4">
+          <p className="font-semibold text-text-primary">{t("errorTitle")}</p>
+          <p className="mt-1 text-sm text-text-secondary">{failure}</p>
+        </div>
+      )}
 
       <Button
         type="submit"
@@ -202,7 +269,9 @@ export function ContactForm() {
         {t("submit")}
       </Button>
 
-      <p className="text-xs text-center sm:text-left text-text-tertiary mt-4">
+      {/* Google's required notice, and only when it is true. */}
+      {siteKey && (
+      <p className="text-xs text-center sm:text-start text-text-tertiary mt-4">
         This site is protected by reCAPTCHA and the Google{" "}
         <a href="https://policies.google.com/privacy" className="underline hover:text-text-secondary" target="_blank" rel="noreferrer">
           Privacy Policy
@@ -213,6 +282,7 @@ export function ContactForm() {
         </a>{" "}
         apply.
       </p>
+      )}
     </form>
   );
 }

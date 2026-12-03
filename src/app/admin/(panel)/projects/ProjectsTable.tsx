@@ -75,9 +75,13 @@ export function ProjectsTable({ rows }: { rows: ProjectRow[] }) {
   const current = Math.min(page, pages);
   const slice = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
 
-  const act = (fn: () => Promise<unknown>, msg: string) =>
+  const act = (fn: () => Promise<{ ok: true } | { ok: false; error: string }>, msg: string) =>
     start(async () => {
-      await fn();
+      const res = await fn();
+      if (!res.ok) {
+        toast({ title: res.error, variant: "error" });
+        return;
+      }
       toast({ title: msg, variant: "success" });
       router.refresh();
     });

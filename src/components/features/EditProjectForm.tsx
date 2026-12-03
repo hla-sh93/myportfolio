@@ -9,41 +9,55 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { projectInputSchema } from "@/lib/admin-schemas";
 import {
   deleteProjectAction,
   saveProjectAction,
   type ProjectInput,
 } from "@/app/admin/actions";
 
-const projectSchema = z.object({
-  slug: z
-    .string()
-    .min(1, "Required")
-    .regex(/^[a-z0-9-]+$/, "Lowercase letters, numbers and dashes only"),
-  titleEn: z.string().min(1, "Required"),
-  titleAr: z.string().min(1, "Required"),
-  descEn: z.string().min(1, "Required"),
-  descAr: z.string().min(1, "Required"),
-  // The case study under the summary. Markdown, and optional — a project can
-  // ship with a summary alone and gain its detail later.
-  bodyEn: z.string(),
-  bodyAr: z.string(),
-  category: z.enum(["VIDEOS", "GRAPHIC_DESIGN", "UIUX", "WEBSITES"]),
-  tags: z.string(),
-  coverImage: z.string().min(1, "Required"),
-  client: z.string(),
-  role: z.string(),
-  links: z.string(),
-  tools: z.string(),
-  year: z.string(),
-  featured: z.boolean(),
-  published: z.boolean(),
-  mediaUrls: z.string(),
-});
+/* The server's own rules (src/lib/admin-schemas.ts), so the form refuses
+   exactly what the action would and says it the same way. */
+const projectSchema = projectInputSchema.omit({ id: true, mediaMeta: true, coverBlurDataUrl: true });
 
 type ProjectFormData = z.infer<typeof projectSchema>;
 
 const textareaCls = "panel-field resize-y";
+
+/* A case-study outline that works with or without figures: a number goes
+   under "Result" when there is one; when there is not, the result is what
+   changed for the client. Inserted only into an empty field. */
+const OUTLINE_EN = `## The brief
+Who the client is, what they needed, and the constraint that shaped the work.
+
+## My role
+What I did myself (research, UX, UI, front-end, identity, motion) and who I worked with.
+
+## Key decisions
+- A decision, and why it beat the alternative.
+- Another decision, and the trade-off it accepted.
+
+## What shipped
+The screens, pages or assets delivered, and where they live now.
+
+## Result
+A figure if there is one (users, downloads, conversion, time saved). If not: what changed for the client, how it was received, what it made possible next.`;
+
+const OUTLINE_AR = `## المهمة
+من هو العميل، وما الذي احتاجه، وما القيد الذي حدّد شكل العمل.
+
+## دوري
+ما نفّذته بنفسي (بحث، تجربة مستخدم، واجهات، برمجة أمامية، هوية، حركة) ومع من عملت.
+
+## قرارات أساسية
+- قرار، ولماذا كان أفضل من البديل.
+- قرار آخر، والتنازل الذي قبله.
+
+## ما تم تسليمه
+الشاشات أو الصفحات أو المواد التي سُلّمت، وأين تعمل الآن.
+
+## النتيجة
+رقم إن وُجد (مستخدمون، تحميلات، تحويل، وقت مُوفَّر). وإن لم يوجد: ما الذي تغيّر عند العميل، وكيف استُقبل العمل، وما الذي أتاحه بعده.`;
 const labelCls = "mb-1.5 block text-xs font-semibold text-[var(--panel-muted)]";
 const errCls = "mt-1 block text-xs text-[#ea5455]";
 
@@ -99,7 +113,7 @@ export function EditProjectForm({
   const cover = watch("coverImage");
   const mediaUrls = watch("mediaUrls");
 
-  const linkRows: LinkRow[] = watch("links")
+  const linkRows: LinkRow[] = (watch("links") ?? "")
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean)
@@ -140,7 +154,8 @@ export function EditProjectForm({
   const onDelete = async () => {
     if (!projectId) return;
     if (!confirm("Delete this project? This cannot be undone.")) return;
-    await deleteProjectAction(projectId);
+    const res = await deleteProjectAction(projectId);
+    if (!res.ok) return setServerError(res.error);
     router.push("/admin/projects");
     router.refresh();
   };
@@ -179,15 +194,33 @@ export function EditProjectForm({
               تفاصيل العمل (AR) — Markdown
             </label>
             <textarea {...register("bodyAr")} dir="rtl" rows={14} className={textareaCls} />
-            <span className="mt-1 block text-xs text-[var(--panel-muted)]">
-              ‏## عنوان، و- نقطة، و**عريض**. القسم يختفي إذا تُرك فارغًا.
+            <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--panel-muted)]">
+              <span>‏## عنوان، و- نقطة، و**عريض**. القسم يختفي إذا تُرك فارغًا.</span>
+              {!watch("bodyAr")?.trim() && (
+                <button
+                  type="button"
+                  className="panel-btn panel-btn-ghost !px-2 !py-1 text-xs"
+                  onClick={() => setValue("bodyAr", OUTLINE_AR, { shouldDirty: true })}
+                >
+                  إدراج هيكل دراسة الحالة
+                </button>
+              )}
             </span>
           </div>
           <div>
             <label className={labelCls}>Case study (EN) — Markdown</label>
             <textarea {...register("bodyEn")} rows={14} className={textareaCls} />
-            <span className="mt-1 block text-xs text-[var(--panel-muted)]">
-              ## heading, - bullet, **bold**. The section is hidden when empty.
+            <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--panel-muted)]">
+              <span>## heading, - bullet, **bold**. The section is hidden when empty.</span>
+              {!watch("bodyEn")?.trim() && (
+                <button
+                  type="button"
+                  className="panel-btn panel-btn-ghost !px-2 !py-1 text-xs"
+                  onClick={() => setValue("bodyEn", OUTLINE_EN, { shouldDirty: true })}
+                >
+                  Insert case-study outline
+                </button>
+              )}
             </span>
           </div>
         </div>

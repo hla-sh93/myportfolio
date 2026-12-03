@@ -1,0 +1,130 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Smoke tests: the pages a visitor or a crawler meets first, on a phone and
+ * a desktop. They check what would embarrass the site in production (a
+ * crash, a blank first screen, a broken form, an open admin), not layout
+ * details. Nothing here sends a real message or writes content.
+ */
+
+/** Uncaught errors on the page fail the test that caused them. */
+function trackErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+}
+
+for (const locale of ["ar", "en"] as const) {
+  test(`home (${locale}) opens on the headline, with work right after it`, async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto(`/${locale}`);
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+
+    const h1 = page.locator("h1");
+    await expect(h1).toHaveCount(1);
+    await expect(h1).toBeInViewport();
+    await expect(page.locator("main a[href*='/projects/detail/']").first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
+
+test("prerendered pages carry their content without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of ["/en", "/ar/projects", "/en/blog", "/ar/about"]) {
+    await page.goto(path);
+    await expect(page.locator("h1"), path).toBeVisible();
+  }
+  await context.close();
+});
+
+test("projects: filter, sort, and open a case study", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/en/projects");
+  const cards = page.locator("main a[href*='/projects/detail/']");
+  const total = await cards.count();
+  expect(total).toBeGreaterThan(10);
+
+  await page.getByRole("button", { name: "UI/UX", exact: true }).click();
+  await expect.poll(() => cards.count()).toBeLessThan(total);
+
+  await page.getByLabel("Sort projects").selectOption("az");
+  const titles = await cards.locator("h2").allInnerTexts();
+  const sorted = [...titles].sort((a, b) => a.localeCompare(b, "en"));
+  expect(titles).toEqual(sorted);
+
+  await cards.first().click();
+  await expect(page).toHaveURL(/\/projects\/detail\//);
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator("#related-heading")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("an article renders with its structured data and related reading", async ({ page }) => {
+  await page.goto("/en/blog");
+  const href = await page.locator("main a[href*='/blog/']:not([href*='/tag/'])").first().getAttribute("href");
+  await page.goto(href!);
+  await expect(page.locator("h1")).toBeVisible();
+
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const types = blocks.map((b) => JSON.parse(b)["@type"]);
+  expect(types).toContain("BlogPosting");
+  await expect(page.locator("#related-heading")).toBeVisible();
+});
+
+test("contact form flags empty fields and keeps a failed send on screen", async ({ page }) => {
+  // Never reaches the real endpoint: a send that fails is what is tested.
+  await page.route("**/api/contact", (route) =>
+    route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"Server is down"}' })
+  );
+  await page.goto("/en/contact");
+  await page.locator("form button[type=submit]").click();
+  await expect(page.locator("form [aria-invalid=true]")).not.toHaveCount(0);
+
+  await page.locator("input[name=name]").fill("Smoke Test");
+  await page.locator("input[name=email]").fill("smoke@example.com");
+  await page.locator("textarea[name=message]").fill("A message long enough to pass validation.");
+  await page.locator("form button[type=submit]").click();
+
+  const alert = page.locator("form div[role=alert]");
+  await expect(alert).toContainText("Server is down");
+  await page.waitForTimeout(5000); // longer than a toast lives
+  await expect(alert).toBeVisible();
+});
+
+test("admin stays closed to anonymous visitors", async ({ page }) => {
+  await page.goto("/admin/projects");
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await expect(page.locator("input[type=password]")).toBeVisible();
+});
+
+test("crawler files and a missing page answer correctly", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain("Disallow: /admin");
+
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).toContain("<lastmod>");
+
+  expect((await request.get("/en/no-such-page")).status()).toBe(404);
+  // Its own client address: the rest of the suite shares one, and the live
+  // counters on every page it opens can fill that address's rate limit.
+  const unknown = await request.get("/api/track?type=project&slug=no-such-project", {
+    headers: { "x-forwarded-for": "203.0.113.7" },
+  });
+  expect(unknown.status()).toBe(404);
+});
+
+test("feeds, manifest and icons are served", async ({ request }) => {
+  for (const locale of ["ar", "en"]) {
+    const feed = await request.get(`/${locale}/rss.xml`);
+    expect(feed.ok()).toBe(true);
+    expect(feed.headers()["content-type"]).toContain("rss+xml");
+    expect((await feed.text()).match(/<item>/g)?.length ?? 0).toBeGreaterThan(5);
+  }
+  const manifest = await request.get("/manifest.webmanifest");
+  expect(manifest.ok()).toBe(true);
+  expect((await manifest.json()).icons.length).toBeGreaterThan(1);
+  expect((await request.get("/icons/icon-512.png")).ok()).toBe(true);
+});

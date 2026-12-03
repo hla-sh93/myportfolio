@@ -52,7 +52,7 @@ export function Footer() {
             href="/contact"
             className="shine group inline-flex w-fit items-center gap-3 rounded-full bg-accent px-8 py-4 text-base font-bold text-white transition-colors hover:bg-accent-hover"
           >
-            {t("hero.badge")}
+            {t("common.startProject")}
             <ArrowUpRight
               size={18}
               className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
@@ -63,9 +63,9 @@ export function Footer() {
         {/* Link rails */}
         <div className="grid gap-10 border-t border-border pt-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
+            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
               {t("nav.home")}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               {navLinks.map(({ href, key }) => (
                 <li key={key}>
@@ -81,9 +81,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
+            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
               {t("contact.title")}
-            </h3>
+            </h2>
             <div className="flex gap-3">
               {socialLinks.map(({ icon: Icon, href, label }) => (
                 <a
@@ -101,18 +101,18 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
+            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
               {t("footer.localTime")}
-            </h3>
+            </h2>
             <p className="text-sm font-medium text-text-secondary">
               <LocalTime />
             </p>
           </div>
 
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
+            <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
               {t("hero.name")}
-            </h3>
+            </h2>
             <p className="text-sm font-medium text-text-secondary">
               {t("footer.tagline")}
             </p>
@@ -127,7 +127,7 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Ambient wine glow bleeding from the bottom edge */}
+      {/* Ambient accent glow bleeding from the bottom edge */}
       <div
         aria-hidden
         className="glow-accent pointer-events-none absolute -bottom-40 start-1/2 h-80 w-[120%] -translate-x-1/2 opacity-60 rtl:translate-x-1/2"

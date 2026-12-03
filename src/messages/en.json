@@ -17,7 +17,6 @@
     "title": "Senior UI/UX Designer & Front-End Developer",
     "titleL1": "Senior UI/UX Designer",
     "titleL2": "& Front-End Developer",
-    "badge": "Book a Call",
     "tagline": "Interfaces that load fast and ship on time.",
     "iAm": "I",
     "roles": {
@@ -28,7 +27,6 @@
     },
     "description": "Since 2016, turning ideas into digital products people actually use: design, code and motion.",
     "cta": "View My Work",
-    "contact": "Let's Talk",
     "available": "Available for new projects"
   },
   "home": {
@@ -37,8 +35,7 @@
       "title": "Creative Developer & Designer"
     },
     "profile": {
-      "location": "Lattakia, Syria",
-      "hireMe": "Request a Quote"
+      "location": "Lattakia, Syria"
     },
     "intro": {
       "label": "Introduction"
@@ -95,7 +92,6 @@
     "ctaBanner": {
       "heading": "Got an idea? Let's turn it into a product",
       "subheading": "Tell me what you're building and you'll get back a clear direction and a plan.",
-      "primaryButton": "Start a project",
       "secondaryButton": "See the work",
       "label": "Contact",
       "directLabel": "Or email me directly"
@@ -106,7 +102,6 @@
     "heading": "A designer who thinks like a developer, and a developer who sees like a designer",
     "subtitle": "Profile",
     "description": "Since 2016, work that spans design and code, with companies in Saudi Arabia, France and Syria, on products that reached tens of thousands of users.",
-    "downloadCV": "Download CV",
     "experience": {
       "title": "Experience",
       "e1": {
@@ -184,7 +179,8 @@
     "sections": {
       "career": "Career",
       "toolkit": "Toolkit"
-    }
+    },
+    "metaTitle": "About — Senior UI/UX Designer & Front-End Developer"
   },
   "projects": {
     "title": "Projects",
@@ -204,7 +200,8 @@
       "search": "Search projects…",
       "sortNewest": "Newest",
       "sortLiked": "Most Liked",
-      "sortAZ": "A–Z"
+      "sortAZ": "A–Z",
+      "sortLabel": "Sort projects"
     },
     "prevProject": "Previous project",
     "nextProject": "Next project",
@@ -239,7 +236,9 @@
       "tagNames": {},
       "wallCount": "{count, plural, =1 {One site} other {# sites}}",
       "wallTitle": "The delivered sites"
-    }
+    },
+    "metaTitle": "UI/UX, Web & Graphic Design Work",
+    "related": "More work like this"
   },
   "blog": {
     "title": "Blog",
@@ -256,7 +255,9 @@
     "noResults": "No matching articles",
     "noResultsHint": "Try another keyword or category",
     "prevArticle": "Previous article",
-    "nextArticle": "Next article"
+    "nextArticle": "Next article",
+    "tagDescription": "Every article tagged “{tag}”, by Hla Shindeah.",
+    "related": "Keep reading"
   },
   "contact": {
     "title": "Contact",
@@ -283,6 +284,19 @@
         "projectInquiry": "Project Inquiry",
         "collaboration": "Collaboration",
         "general": "General Question"
+      },
+      "verificationUnavailable": "Google verification could not load. Reload the page and try again.",
+      "validation": {
+        "nameRequired": "Please enter your name",
+        "nameMin": "Name must be at least 2 characters",
+        "nameMax": "Name must be at most 100 characters",
+        "emailRequired": "Please enter your email",
+        "emailInvalid": "Please enter a valid email address",
+        "emailMax": "Email is too long",
+        "subjectInvalid": "Please choose a subject",
+        "messageRequired": "Please write a message",
+        "messageMin": "Message must be at least 10 characters",
+        "messageMax": "Message must be at most 5000 characters"
       }
     },
     "info": {
@@ -295,7 +309,8 @@
       "project": "Project Collaboration",
       "freelance": "Freelance Work",
       "other": "Other"
-    }
+    },
+    "metaTitle": "Contact — Start a Design or Web Project"
   },
   "footer": {
     "rights": "All rights reserved.",
@@ -303,7 +318,6 @@
     "localTime": "Local time"
   },
   "common": {
-    "loading": "Loading...",
     "error": "Something went wrong",
     "back": "Back",
     "seeMore": "See more",
@@ -311,7 +325,8 @@
     "copyLink": "Copy Link",
     "copied": "Copied!",
     "likes": "Likes",
-    "views": "Views"
+    "views": "Views",
+    "startProject": "Start a project"
   },
   "theme": {
     "light": "Light",
@@ -324,5 +339,34 @@
     "description": "This link does not lead to a page. The content may have moved, or the address was mistyped.",
     "home": "Back to home",
     "projects": "Browse the work"
+  },
+  "error": {
+    "label": "Unexpected error",
+    "title": "This page could not be shown",
+    "description": "Something went wrong while loading it. Try again, and if it keeps happening, head back home.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "mainNav": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "theme": "Theme",
+    "switchLanguage": "Switch to Arabic",
+    "like": "Like",
+    "unlike": "Unlike",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "previous": "Previous",
+    "next": "Next",
+    "close": "Close",
+    "lightbox": "Image viewer",
+    "openImage": "Open image",
+    "pauseMarquee": "Pause the scrolling list",
+    "playMarquee": "Resume the scrolling list",
+    "tools": "Tools & technologies",
+    "moreWork": "Previous and next",
+    "tocToggle": "Table of contents"
   }
 }

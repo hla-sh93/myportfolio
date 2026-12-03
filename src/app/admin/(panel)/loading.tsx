@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
  * It speaks the console's own language (`panel-card`, 10px radius), not the
  * public site's editorial one.
  *
- * No <LoadingStatus/> here: the admin shell isn't wrapped in the next-intl
+ * The admin shell isn't wrapped in the next-intl
  * client provider, so it announces the wait with a plain string instead.
  */
 export default function AdminLoading() {

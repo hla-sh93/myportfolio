@@ -17,13 +17,12 @@ export const runtime = "nodejs";
  * came out as "ةذبن ينع". A card with no title is recoverable; a card with
  * broken Arabic on it is not.
  *
- * The palette was also indigo (#030014 / #a78bfa) — a colour that appears
- * nowhere on this site. It is the brand's wine on studio black now.
+ * Colours follow the site: indigo into sky blue on deep navy.
  */
 
-const GROUND = "#120409";
-const ACCENT = "#B91942";
-const ACCENT_SOFT = "#E64A6E";
+const GROUND = "#081120";
+const ACCENT = "#5B5BF0";
+const ACCENT_SOFT = "#38D6F5";
 
 const LABELS: Record<string, string> = {
   project: "Project",

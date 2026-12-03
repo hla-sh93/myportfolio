@@ -14,6 +14,13 @@ import { unstable_cache } from "next/cache";
 import fs from "node:fs";
 import path from "node:path";
 import { db } from "@/lib/db";
+import type {
+  Article as ArticleRow,
+  Certificate as CertificateRow,
+  ContactMessage as MessageRow,
+  Media as MediaRow,
+  Project as ProjectRow,
+} from "@prisma/client";
 import { projects as staticProjects } from "@/content/projects";
 import { normaliseLinks as toLinks, type ProjectLink } from "@/lib/link-types";
 import staticCertificates from "@/content/certificates.json";
@@ -62,6 +69,8 @@ export type StoredProject = {
   featured: boolean;
   published: boolean;
   publishedAt: string; // ISO
+  /** Last edit (ISO). The database stamps it; older JSON rows lack it. */
+  updatedAt?: string;
   media: MediaItem[];
 };
 
@@ -79,6 +88,8 @@ export type StoredArticle = {
   readTime: number;
   published: boolean;
   publishedAt: string; // ISO
+  /** Last edit (ISO). The database stamps it; older JSON rows lack it. */
+  updatedAt?: string;
 };
 
 export type StoredExperience = {
@@ -147,12 +158,14 @@ function readFileCollection<T>(name: string, seed: () => T[]): T[] {
   }
 }
 
-function writeFileCollection<T>(name: string, data: T[]) {
+/** False when the write did not happen: a read-only filesystem (serverless). */
+function writeFileCollection<T>(name: string, data: T[]): boolean {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.writeFileSync(file(name), JSON.stringify(data, null, 1));
+    return true;
   } catch {
-    /* read-only FS (serverless) — writes are dev/local only */
+    return false;
   }
 }
 
@@ -173,6 +186,22 @@ const dbConfigured = () => Boolean(process.env.DATABASE_URL);
 function writeFailed(op: string, error: unknown): void {
   if (dbConfigured()) {
     console.error(`[content-store] ${op} failed`, error);
+    throw error;
+  }
+}
+
+/**
+ * Called from the catch of every read. Without a database the file store is
+ * the source and the error is expected. With one, in production, a failed
+ * read used to serve the git-tracked JSON copy instead, silently and cached
+ * for an hour: stale or deleted content came back with nothing in the logs.
+ * Now it is logged and thrown. Next keeps serving the last page it rendered
+ * successfully, and the next revalidation tries the database again.
+ * Development keeps the fallback, so a laptop without database access works.
+ */
+function readFailed(what: string, error: unknown): void {
+  if (dbConfigured() && process.env.NODE_ENV === "production") {
+    console.error(`[content-store] reading ${what} failed`, error);
     throw error;
   }
 }
@@ -218,8 +247,8 @@ function seedProjects(): StoredProject[] {
 type ExpMsg = { role: string; company: string; period: string; desc: string };
 
 function seedExperiences(): StoredExperience[] {
-  const ar = (arMessages as Record<string, any>).about.experience;
-  const en = (enMessages as Record<string, any>).about.experience;
+  const ar = arMessages.about.experience as unknown as Record<string, ExpMsg>;
+  const en = enMessages.about.experience as unknown as Record<string, ExpMsg>;
   const keys = Object.keys(ar).filter((k) => /^e\d+$/.test(k));
   return keys.map((k, i) => {
     const a = ar[k] as ExpMsg;
@@ -240,8 +269,8 @@ function seedExperiences(): StoredExperience[] {
 }
 
 function seedStats(): StoredStat[] {
-  const ar = (arMessages as Record<string, any>).home.stats;
-  const en = (enMessages as Record<string, any>).home.stats;
+  const ar = arMessages.home.stats;
+  const en = enMessages.home.stats;
   // Real numbers from the CV (Zanqa Education Platform + career span)
   return [
     { id: "years", value: 7, suffix: "+", labelEn: en.yearsExperience, labelAr: ar.yearsExperience },
@@ -251,8 +280,19 @@ function seedStats(): StoredStat[] {
   ];
 }
 
+type SeedCertificate = {
+  url: string;
+  title: string;
+  issuer?: string | null;
+  date?: string | null;
+  category?: string;
+  width?: number;
+  height?: number;
+  blurDataUrl?: string | null;
+};
+
 function seedCertificates(): StoredCertificate[] {
-  return (staticCertificates as any[]).map((c, i) => ({
+  return (staticCertificates as SeedCertificate[]).map((c, i) => ({
     id: `cert-${path.basename(c.url).replace(/\.[a-z0-9]+$/i, "")}`,
     title: c.title,
     issuer: c.issuer ?? null,
@@ -272,7 +312,7 @@ function seedArticles(): StoredArticle[] {
 
 /* ── row mappers (Prisma → Stored) ────────────────────────────────────── */
 
-const toProject = (p: any): StoredProject => ({
+const toProject = (p: ProjectRow & { media?: MediaRow[] }): StoredProject => ({
   id: p.id,
   slug: p.slug,
   titleEn: p.titleEn,
@@ -294,10 +334,11 @@ const toProject = (p: any): StoredProject => ({
   featured: p.featured,
   published: p.published,
   publishedAt: iso(p.publishedAt),
+  updatedAt: iso(p.updatedAt),
   media: (p.media ?? [])
     .slice()
-    .sort((a: any, b: any) => a.order - b.order)
-    .map((m: any) => ({
+    .sort((a, b) => a.order - b.order)
+    .map((m) => ({
       id: m.id,
       url: m.url,
       type: m.type,
@@ -309,7 +350,7 @@ const toProject = (p: any): StoredProject => ({
     })),
 });
 
-const toArticle = (a: any): StoredArticle => ({
+const toArticle = (a: ArticleRow): StoredArticle => ({
   id: a.id,
   slug: a.slug,
   titleEn: a.titleEn,
@@ -323,9 +364,10 @@ const toArticle = (a: any): StoredArticle => ({
   readTime: a.readTime ?? 5,
   published: a.published,
   publishedAt: iso(a.publishedAt),
+  updatedAt: iso(a.updatedAt),
 });
 
-const toCertificate = (c: any): StoredCertificate => ({
+const toCertificate = (c: CertificateRow): StoredCertificate => ({
   id: c.id,
   title: c.title,
   issuer: c.issuer,
@@ -338,7 +380,7 @@ const toCertificate = (c: any): StoredCertificate => ({
   order: c.order,
 });
 
-const toMessage = (m: any): StoredMessage => ({
+const toMessage = (m: MessageRow): StoredMessage => ({
   id: m.id,
   name: m.name,
   email: m.email,
@@ -347,6 +389,25 @@ const toMessage = (m: any): StoredMessage => ({
   read: m.read,
   createdAt: iso(m.createdAt),
 });
+
+/**
+ * What the database already holds, by id and slug, straight from the
+ * database: no cache and no file fallback, so the repo import can tell new
+ * entries from existing ones. Throws when no database is configured, since
+ * there is then nothing to import into.
+ */
+export async function listDatabaseKeys(): Promise<{
+  projects: { id: string; slug: string }[];
+  articles: { id: string; slug: string }[];
+}> {
+  if (!dbConfigured()) throw new Error("No database is configured (DATABASE_URL is empty)");
+  const select = { id: true, slug: true } as const;
+  const [projects, articles] = await Promise.all([
+    db.project.findMany({ select }),
+    db.article.findMany({ select }),
+  ]);
+  return { projects, articles };
+}
 
 /* ── projects ─────────────────────────────────────────────────────────── */
 
@@ -357,8 +418,8 @@ async function readStoredProjects(): Promise<StoredProject[]> {
       orderBy: { publishedAt: "desc" },
     });
     if (rows.length > 0) return rows.map(toProject);
-  } catch {
-    /* no database — fall through to the file store */
+  } catch (e) {
+    readFailed("projects", e);
   }
   return readFileCollection<StoredProject>("projects", seedProjects).map(withLinks);
 }
@@ -372,11 +433,36 @@ async function readStoredProject(
       include: { media: true },
     });
     if (row) return toProject(row);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("project", e);
   }
   const all = readFileCollection<StoredProject>("projects", seedProjects);
   const found = all.find((p) => p.id === idOrSlug || p.slug === idOrSlug);
+  return found ? withLinks(found) : null;
+}
+
+/**
+ * The public lookup: by slug only, and a database that answers "no such
+ * row" is believed. readStoredProject above is the admin's id-or-slug
+ * lookup; used publicly it gave every project a second URL under its id,
+ * and when a project was deleted or renamed the file copy kept answering
+ * at the old address with published: true.
+ */
+async function readStoredProjectBySlug(slug: string): Promise<StoredProject | null> {
+  if (dbConfigured()) {
+    try {
+      const row = await db.project.findUnique({ where: { slug }, include: { media: true } });
+      if (row) return toProject(row);
+      // An empty table is a database not yet seeded; the files stand in,
+      // as they do for the listings.
+      if ((await db.project.count()) > 0) return null;
+    } catch (e) {
+      readFailed("project by slug", e);
+    }
+  }
+  const found = readFileCollection<StoredProject>("projects", seedProjects).find(
+    (p) => p.slug === slug
+  );
   return found ? withLinks(found) : null;
 }
 
@@ -389,7 +475,16 @@ function withLinks(p: StoredProject): StoredProject {
   return p.links ? p : { ...p, links: toLinks(undefined, p.liveUrl) };
 }
 
-export async function upsertProject(project: StoredProject) {
+/**
+ * `keepOtherMedia` leaves gallery items that are not in `media` alone. The
+ * edit form sends the whole gallery, so it removes what was dropped; the
+ * repo import sends only the repo's pictures and must not delete the ones
+ * added in the panel.
+ */
+export async function upsertProject(
+  project: StoredProject,
+  { keepOtherMedia = false }: { keepOtherMedia?: boolean } = {}
+) {
   const { media, ...rest } = project;
   const row = {
     slug: rest.slug,
@@ -429,7 +524,7 @@ export async function upsertProject(project: StoredProject) {
       await db.media.upsert({ where: { id: m.id }, create: row, update: row });
     }
     const keep = media.map((m) => m.id);
-    await db.media.deleteMany({
+    if (!keepOtherMedia) await db.media.deleteMany({
       where: { projectId: project.id, id: { notIn: keep.length ? keep : ["-"] } },
     });
     return;
@@ -463,8 +558,8 @@ async function readStoredArticles(): Promise<StoredArticle[]> {
   try {
     const rows = await db.article.findMany({ orderBy: { publishedAt: "desc" } });
     if (rows.length > 0) return rows.map(toArticle);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("articles", e);
   }
   return readFileCollection<StoredArticle>("articles", seedArticles);
 }
@@ -477,15 +572,18 @@ async function readStoredArticle(
       where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
     });
     if (row) return toArticle(row);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("article", e);
   }
   const all = readFileCollection<StoredArticle>("articles", seedArticles);
   return all.find((a) => a.id === idOrSlug || a.slug === idOrSlug) ?? null;
 }
 
 export async function upsertArticle(article: StoredArticle) {
-  const { id, publishedAt, ...rest } = article;
+  // updatedAt is the database's to stamp (@updatedAt); the file store keeps
+  // the value the action set.
+  const { id, publishedAt, updatedAt, ...rest } = article;
+  void updatedAt;
   const row = { ...rest, publishedAt: new Date(publishedAt) };
   try {
     await db.article.upsert({
@@ -537,8 +635,8 @@ async function readStoredExperiences(): Promise<StoredExperience[]> {
         order: e.order,
       }));
     }
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("experiences", e);
   }
   return readFileCollection<StoredExperience>("experiences", seedExperiences).sort(
     (a, b) => a.order - b.order
@@ -595,8 +693,8 @@ async function readStoredStats(): Promise<StoredStat[]> {
         source: (s.source ?? undefined) as StoredStat["source"],
       }));
     }
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("stats", e);
   }
   return readFileCollection<StoredStat>("stats", seedStats);
 }
@@ -635,8 +733,8 @@ async function readStoredCertificates(): Promise<StoredCertificate[]> {
   try {
     const rows = await db.certificate.findMany({ orderBy: { order: "asc" } });
     if (rows.length > 0) return rows.map(toCertificate);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("certificates", e);
   }
   return readFileCollection<StoredCertificate>("certificates", seedCertificates);
 }
@@ -682,20 +780,21 @@ export async function getStoredMessages(): Promise<StoredMessage[]> {
       orderBy: { createdAt: "desc" },
     });
     return rows.map(toMessage);
-  } catch {
-    /* fall through */
+  } catch (e) {
+    readFailed("messages", e);
   }
   return readFileCollection<StoredMessage>("messages", () => []).sort(
     (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)
   );
 }
 
+/** True when the message is stored somewhere durable; the route tells the visitor otherwise. */
 export async function addMessage(
   msg: Omit<StoredMessage, "id" | "read" | "createdAt">
-) {
+): Promise<boolean> {
   try {
     await db.contactMessage.create({ data: { ...msg, read: false } });
-    return;
+    return true;
   } catch (e) {
     writeFailed("write", e);
   }
@@ -706,7 +805,7 @@ export async function addMessage(
     read: false,
     createdAt: new Date().toISOString(),
   });
-  writeFileCollection("messages", all);
+  return writeFileCollection("messages", all);
 }
 
 export async function setMessageRead(id: string, read: boolean) {
@@ -749,6 +848,7 @@ const CACHE: { tags: string[]; revalidate: number } = { tags: [CONTENT_TAG], rev
 
 export const getStoredProjects = unstable_cache(readStoredProjects, ["content:projects"], CACHE);
 export const getStoredProject = unstable_cache(readStoredProject, ["content:project"], CACHE);
+export const getStoredProjectBySlug = unstable_cache(readStoredProjectBySlug, ["content:project-by-slug"], CACHE);
 export const getStoredArticles = unstable_cache(readStoredArticles, ["content:articles"], CACHE);
 export const getStoredArticle = unstable_cache(readStoredArticle, ["content:article"], CACHE);
 export const getStoredExperiences = unstable_cache(readStoredExperiences, ["content:experiences"], CACHE);

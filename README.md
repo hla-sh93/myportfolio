@@ -3,14 +3,14 @@
 # حلا. — Portfolio Studio
 
 معرض أعمال **حلا شندية** — مصممة UI/UX (Senior) ومطوّرة واجهات أمامية.
-عربي أولًا (RTL)، بهوية برغندي على أسود ستوديو، مبني ليكون بحد ذاته قطعة من البورتفوليو.
+عربي أولًا (RTL)، بهوية كحلية مع تدرّج نيلي وسماوي، مبني ليكون بحد ذاته قطعة من البورتفوليو.
 
 </div>
 
 ---
 
 **Hla Shindeah** — Senior UI/UX Designer & Front-End Developer.
-Arabic-first (RTL) portfolio with a burgundy-on-studio-black design system. The site itself is a portfolio piece.
+Arabic-first (RTL) portfolio with a navy design system and an indigo-to-sky-blue accent. The site itself is a portfolio piece.
 
 🔗 [Dribbble](https://dribbble.com/hla-shindeah) · [LinkedIn](https://www.linkedin.com/in/hla-shindeah/)
 
@@ -29,7 +29,7 @@ Arabic-first (RTL) portfolio with a burgundy-on-studio-black design system. The 
 ## Highlights
 
 - **Arabic-designed, not translated** — layout, type scale, and motion direction are built RTL-first.
-- **Studio design system** — burgundy `#B91942` sampled from the brand cover; bento grids, editorial project rows with ghost numerals, mouse-tracked spotlight cards.
+- **Studio design system** — bento grids, editorial project rows with ghost numerals, mouse-tracked spotlight cards.
 - **Performance-budgeted** — tiered experience for weak connections; images compressed 91% at import time.
 - **CV-truth content** — every skill, role, and number on the site is verifiable.
 
@@ -42,6 +42,34 @@ npx prisma db push && npm run dev
 ```
 
 Opens at `localhost:3000` → redirects to `/ar`.
+
+### Environment
+
+`.env.example` lists every variable with a comment. In short:
+
+| Variable | Needed for |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, JSON-LD. Falls back to the Vercel production domain, then localhost |
+| `DATABASE_URL` | Postgres (Neon). Without it, content lives in `data/*.json` (local only) |
+| `AUTH_SECRET` | Signing admin sessions |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH_B64` | Bootstrap admin login (`node scripts/set-admin-password.mjs`) |
+| `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_HOST` | Image uploads and the one allowed Blob store |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Shared rate limits (in-memory without them) |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | Contact-form spam check |
+| `RESEND_API_KEY`, `CONTACT_NOTIFY_EMAIL` | Email on each new contact message (optional) |
+| `ENABLE_SPEED_INSIGHTS` | `1` after enabling Speed Insights in Vercel |
+| `REVALIDATE_TOKEN` | Cache flush from `scripts/` |
+
+### Checks
+
+`npm run typecheck`, `npm run lint`, `npm run build` and `npm run test:e2e`
+(Playwright smoke tests against the production build, phone and desktop)
+are what CI runs on every push and pull request (`.github/workflows/ci.yml`),
+plus `npm audit` for production dependencies.
+
+Locally, after a build: `npx playwright install chromium` once, then
+`npm run test:e2e`. A machine with Chromium already installed can point
+`PLAYWRIGHT_CHROMIUM` at it instead.
 
 ### Flushing the cache after a script
 

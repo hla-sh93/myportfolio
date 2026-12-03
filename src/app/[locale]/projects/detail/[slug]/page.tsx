@@ -1,4 +1,5 @@
 import { LikeButton } from "@/components/features/LikeButton";
+import { LiveViews } from "@/components/features/LiveViews";
 import { CTABanner } from "@/components/sections/CTABanner";
 import { Badge } from "@/components/ui/Badge";
 import { Link } from "@/i18n/navigation";
@@ -6,7 +7,7 @@ import { ArrowLeft, ExternalLink, Eye, Play, Smartphone, Youtube } from "lucide-
 import type { LinkType } from "@/lib/link-types";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getPublicProject, getPublicProjects } from "@/lib/content";
+import { getPublicProject, getPublicProjects, relatedItems } from "@/lib/content";
 import { DetailNav } from "@/components/features/DetailNav";
 import { SiteWall, getCollection } from "@/components/features/SiteWall";
 import { ProjectFacts } from "@/components/features/ProjectFacts";
@@ -16,8 +17,9 @@ import { ViewTracker } from "@/components/features/ViewTracker";
 import { getCounters } from "@/lib/counters";
 import { renderMarkdown } from "@/lib/markdown";
 import { shareImage } from "@/lib/share";
-import { truncate } from "@/lib/seo";
+import { fitTitle, truncate, openGraphLocale } from "@/lib/seo";
 import type { Media as PrismaMedia } from "@prisma/client";
+import { RelatedContent } from "@/components/features/RelatedContent";
 import {
   JsonLd,
   breadcrumbSchema,
@@ -69,7 +71,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `/${locale}/projects/detail/${slug}`;
 
   return {
-    title,
+    title: fitTitle(title, locale),
     description,
     alternates: {
       canonical: url,
@@ -80,12 +82,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       },
     },
     openGraph: {
+      ...openGraphLocale(locale),
       title,
       description,
       // The share preview shows the work itself, not a generated title card.
       url,
       type: "article",
-      locale: locale === "ar" ? "ar_SA" : "en_US",
       images: [shareImage("project", slug, title)],
     },
     twitter: {
@@ -182,17 +184,22 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <div className="container absolute inset-0 mx-auto flex max-w-5xl flex-col justify-end px-6 pb-12 md:pb-16">
             <Link
               href="/projects"
-              className="group mb-8 inline-flex w-fit items-center gap-2 font-medium text-white/80 transition-colors hover:text-white"
+              className="group mb-8 inline-flex w-fit items-center gap-2 font-medium text-text-primary/80 transition-colors hover:text-text-primary"
             >
               <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
               {t("detail.back")}
             </Link>
 
             <div className="mb-5">
-              <Badge category={project.category} />
+              {/* It rendered as an empty coloured pill: no label was passed. */}
+              <Badge category={project.category}>
+                {t(
+                  `categories.${categoryKeyMap[project.category] ?? project.category.toLowerCase()}` as Parameters<typeof t>[0]
+                )}
+              </Badge>
             </div>
 
-            <h1 className="mb-6 font-display text-3xl font-bold text-white drop-shadow-xl md:text-5xl lg:text-6xl">{title}</h1>
+            <h1 className="mb-6 font-display text-3xl font-bold text-text-primary md:text-5xl lg:text-6xl">{title}</h1>
 
             <div className="flex flex-wrap items-center gap-4">
               {project.links.map((link) => {
@@ -203,7 +210,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                     href={link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#120409] transition-colors hover:bg-accent hover:text-white"
+                    className="flex items-center gap-2 rounded-full bg-text-primary px-5 py-2.5 text-sm font-bold text-background transition-colors hover:bg-accent hover:text-white"
                   >
                     <Icon className="h-4 w-4" />
                     {t(LINK_LABEL_KEY[link.type])}
@@ -213,11 +220,11 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               <LikeButton
                 slug={project.slug}
                 initialCount={stats.likes}
-                className="border-white/20 bg-white/10 text-white"
+                className="border-border-strong bg-surface/70 text-text-primary"
               />
-              <span className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white backdrop-blur-md">
+              <span className="flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 px-4 py-2 text-sm font-semibold text-text-primary backdrop-blur-md">
                 <Eye className="h-4 w-4" />
-                <span className="tabular-nums">{stats.views.toLocaleString()}</span>
+                <LiveViews type="project" slug={project.slug} initial={stats.views} locale={locale} />
               </span>
             </div>
           </div>
@@ -256,7 +263,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                   prose-li:my-2 prose-li:leading-[1.8] prose-li:text-text-secondary
                   prose-li:marker:text-accent
                   prose-strong:text-text-primary
-                  prose-a:font-semibold prose-a:text-accent prose-a:no-underline hover:prose-a:underline
+                  prose-a:font-semibold prose-a:text-accent prose-a:underline prose-a:decoration-accent/40 prose-a:underline-offset-4 hover:prose-a:decoration-accent
                   prose-hr:border-border`}
                 dangerouslySetInnerHTML={{ __html: bodyHtml }}
               />
@@ -323,6 +330,20 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         }
         prevLabel={t("prevProject")}
         nextLabel={t("nextProject")}
+      />
+
+      <RelatedContent
+        heading={t("related")}
+        items={relatedItems(project, all, 3, (p) => p.category === project.category).map((p) => ({
+          slug: p.slug,
+          href: `/projects/detail/${p.slug}`,
+          title: isRtl ? p.titleAr : p.titleEn,
+          label: t(
+            `categories.${categoryKeyMap[p.category] ?? p.category.toLowerCase()}` as Parameters<typeof t>[0]
+          ),
+          coverImage: p.coverImage,
+          blurDataUrl: p.blurDataUrl,
+        }))}
       />
 
       <CTABanner />
