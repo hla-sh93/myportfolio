@@ -415,7 +415,23 @@ const CORRECTABLE: Record<TextCorrection["file"], readonly string[]> = {
  * correction can never undo the owner's own edit. Running it twice is safe:
  * the second time it finds the new wording and reports "already".
  */
-export async function applyTextCorrection(c: TextCorrection): Promise<CorrectionOutcome> {
+/** Whether two passages share a run of at least 20 characters. */
+function overlaps(a: string, b: string): boolean {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+  if (short.length < 20) return long.includes(short);
+  for (let i = 0; i + 20 <= short.length; i += 5) if (long.includes(short.slice(i, i + 20))) return true;
+  return false;
+}
+
+/**
+ * `later` is the rest of the list. When a later fix to the same field has
+ * rewritten this sentence again, neither this fix's original nor its wording
+ * is left; that is "already", not an edit made in the panel.
+ */
+export async function applyTextCorrection(
+  c: TextCorrection,
+  later: TextCorrection[] = []
+): Promise<CorrectionOutcome> {
   if (!CORRECTABLE[c.file]?.includes(c.field)) return "missing";
   const decide = (current: unknown): { next: string } | CorrectionOutcome => {
     if (typeof current !== "string") return "missing";
@@ -423,6 +439,12 @@ export async function applyTextCorrection(c: TextCorrection): Promise<Correction
     // ("لا يستحق" -> "لا يستحق العناء"), and a second run would apply it again.
     if (current.includes(c.to)) return "already";
     const hits = current.split(c.from).length - 1;
+    if (
+      hits === 0 &&
+      later.some((l) => l.file === c.file && l.id === c.id && l.field === c.field && current.includes(l.to) && overlaps(c.to, l.from))
+    ) {
+      return "already";
+    }
     if (hits === 1) return { next: current.replace(c.from, () => c.to) };
     return "changed";
   };
@@ -907,11 +929,17 @@ export async function deleteMessage(id: string) {
 export const CONTENT_TAG = "content";
 const CACHE: { tags: string[]; revalidate: number } = { tags: [CONTENT_TAG], revalidate: 3600 };
 
-export const getStoredProjects = unstable_cache(readStoredProjects, ["content:projects"], CACHE);
-export const getStoredProject = unstable_cache(readStoredProject, ["content:project"], CACHE);
-export const getStoredProjectBySlug = unstable_cache(readStoredProjectBySlug, ["content:project-by-slug"], CACHE);
-export const getStoredArticles = unstable_cache(readStoredArticles, ["content:articles"], CACHE);
-export const getStoredArticle = unstable_cache(readStoredArticle, ["content:article"], CACHE);
-export const getStoredExperiences = unstable_cache(readStoredExperiences, ["content:experiences"], CACHE);
-export const getStoredStats = unstable_cache(readStoredStats, ["content:stats"], CACHE);
-export const getStoredCertificates = unstable_cache(readStoredCertificates, ["content:certificates"], CACHE);
+/* Part of every cache key. Vercel keeps cached reads across deployments, so
+   a deploy that changes stored content outside the panel (the build step in
+   scripts/apply-text-corrections.mjs) would render from the old copy for up
+   to an hour. Bumping this makes that deploy read fresh. */
+const CACHE_VERSION = "2026-12-04";
+
+export const getStoredProjects = unstable_cache(readStoredProjects, ["content:projects", CACHE_VERSION], CACHE);
+export const getStoredProject = unstable_cache(readStoredProject, ["content:project", CACHE_VERSION], CACHE);
+export const getStoredProjectBySlug = unstable_cache(readStoredProjectBySlug, ["content:project-by-slug", CACHE_VERSION], CACHE);
+export const getStoredArticles = unstable_cache(readStoredArticles, ["content:articles", CACHE_VERSION], CACHE);
+export const getStoredArticle = unstable_cache(readStoredArticle, ["content:article", CACHE_VERSION], CACHE);
+export const getStoredExperiences = unstable_cache(readStoredExperiences, ["content:experiences", CACHE_VERSION], CACHE);
+export const getStoredStats = unstable_cache(readStoredStats, ["content:stats", CACHE_VERSION], CACHE);
+export const getStoredCertificates = unstable_cache(readStoredCertificates, ["content:certificates", CACHE_VERSION], CACHE);
