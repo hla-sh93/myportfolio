@@ -134,3 +134,33 @@ test("feeds, manifest and icons are served", async ({ request }) => {
   expect((await manifest.json()).icons.length).toBeGreaterThan(1);
   expect((await request.get("/icons/icon-512.png")).ok()).toBe(true);
 });
+
+for (const locale of ["ar", "en"] as const) {
+  test(`tools strip (${locale}) shows words at every point of its loop`, async ({ page }) => {
+    await page.goto(`/${locale}`);
+    const strip = page.locator("section .marquee-mask").first();
+    await strip.scrollIntoViewIfNeeded();
+    // Step the CSS animation through its cycle and count words inside the box.
+    const counts = await strip.evaluate(async (box) => {
+      const track = box.querySelector(".animate-marquee") as HTMLElement;
+      const [anim] = track.getAnimations();
+      const duration = Number(anim.effect!.getTiming().duration);
+      anim.pause();
+      const out: number[] = [];
+      for (let i = 0; i < 10; i++) {
+        anim.currentTime = (duration * i) / 10;
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+        const b = box.getBoundingClientRect();
+        out.push(
+          [...track.querySelectorAll(".marquee-word")].filter((w) => {
+            const r = w.getBoundingClientRect();
+            return r.right > b.left && r.left < b.right;
+          }).length
+        );
+      }
+      return out;
+    });
+    expect(Math.min(...counts), JSON.stringify(counts)).toBeGreaterThan(1);
+  });
+}
+
