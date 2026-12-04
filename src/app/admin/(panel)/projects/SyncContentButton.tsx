@@ -124,7 +124,7 @@ export function SyncContentButton() {
             <div className="mt-5 rounded-lg border p-3" style={{ borderColor: "var(--panel-border)" }}>
               <p className="text-sm font-semibold">Wording corrections</p>
               <p className="mt-1 text-xs leading-relaxed" style={muted}>
-                Reviewed fixes to the Arabic copy, applied sentence by sentence. A sentence you
+                Reviewed fixes to the copy (wording and facts), applied sentence by sentence. A sentence you
                 have edited in the panel since is skipped, never overwritten.
               </p>
               {fixes ? (

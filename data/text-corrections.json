@@ -2539,5 +2539,719 @@
   "field": "descAr",
   "from": "تصميم مواقع كاملة باستخدام Adobe XD, HTML, CSS & Bootstrap، وبناء تجارب واجهة أمامية جذابة للويب والموبايل.",
   "to": "صمّمتُ مواقع كاملة باستخدام Adobe XD وHTML وCSS وBootstrap، وبنيتُ واجهات أمامية جذّابة للويب والموبايل."
+ },
+ {
+  "file": "projects",
+  "id": "phoenitech",
+  "field": "bodyAr",
+  "from": "تقدّم «فينيتك» نفسها بوصفها",
+  "to": "تقدّم «فونيتيك» نفسها بوصفها"
+ },
+ {
+  "file": "projects",
+  "id": "proj-phoenitech-profile",
+  "field": "titleAr",
+  "from": "فينيتك — البروفايل التعريفي",
+  "to": "فونيتيك — البروفايل التعريفي"
+ },
+ {
+  "file": "projects",
+  "id": "albroker-brand",
+  "field": "titleAr",
+  "from": "ألبروكر — هوية شركة شحن ومطبوعاتها",
+  "to": "البروكر — هوية شركة شحن ومطبوعاتها"
+ },
+ {
+  "file": "projects",
+  "id": "albroker-brand",
+  "field": "descAr",
+  "from": "تنقل «ألبروكر» البضائع",
+  "to": "تنقل «البروكر» البضائع"
+ },
+ {
+  "file": "projects",
+  "id": "krsy",
+  "field": "bodyAr",
+  "from": "تبيع «كرسي» خدمات نموّ",
+  "to": "تبيع KRSY خدمات نموّ"
+ },
+ {
+  "file": "projects",
+  "id": "jadarat",
+  "field": "descAr",
+  "from": "بواجهة RTL يتجاوز ثلاثين صفحة،",
+  "to": "بواجهة RTL من ثلاثين صفحة،"
+ },
+ {
+  "file": "projects",
+  "id": "lamasat-web",
+  "field": "descAr",
+  "from": "لا ينجح وعد «صمّم مساحتك، واروِ قصتك»",
+  "to": "لا ينجح وعد «صمّم مساحتك، وعرِّف حكايتك»"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-design-engineering-h",
+  "field": "bodyAr",
+  "from": "## ولستِ مضطرة لتصبحي مهندسة\n\nهنا يتراجع كثير من المصممين، فدعوني أحدّد السقف بدقة.",
+  "to": "## ولستَ مضطرًا لتصبح مهندسًا\n\nهنا يتراجع كثير من المصممين، فدعني أحدّد السقف بدقة."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-design-engineering-h",
+  "field": "bodyAr",
+  "from": "تحتاجين من React ما يكفي لقراءة مكوّن",
+  "to": "تحتاج من React ما يكفي لقراءة مكوّن"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-design-engineering-h",
+  "field": "bodyAr",
+  "from": "ومن CSS ما يكفي لتعرفي لماذا انكسر تخطيطك",
+  "to": "ومن CSS ما يكفي لتعرف لماذا انكسر تخطيطك"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-design-engineering-h",
+  "field": "bodyAr",
+  "from": "ومن TypeScript ما يكفي لتفهمي لماذا كانت خاصية ما إلزامية.",
+  "to": "ومن TypeScript ما يكفي لتفهم لماذا كانت خاصية ما إلزامية."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-design-engineering-h",
+  "field": "bodyAr",
+  "from": "وهي تغيّر ما تستطيعين أن تعدي به العميل، لأنك تكفّين عن قول «المطوّر سينفّذها» وتبدئين بقول «هذا ما تفعله».",
+  "to": "وهي تغيّر ما تستطيع أن تعد به العميل، لأنك تكفّ عن قول «المطوّر سينفّذها» وتبدأ بقول «هذا ما تفعله»."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-arabic-rtl-ux-design",
+  "field": "bodyEn",
+  "from": "Tracking that tightens a Latin heading nicely will break the joins between Arabic letters.",
+  "to": "Tracking that tightens a Latin heading nicely can break the joins between Arabic letters, and [the CSS Text spec tells authors to avoid letter-spacing on cursive scripts](https://drafts.csswg.org/css-text-3/#cursive-tracking) because browsers handle it inconsistently."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-arabic-rtl-ux-design",
+  "field": "bodyAr",
+  "from": "التضييق الذي يحسّن عنوانًا لاتينيًا يكسر وصلات الحروف العربية.",
+  "to": "التضييق الذي يحسّن عنوانًا لاتينيًا قد يكسر وصلات الحروف العربية، و[مواصفة CSS Text نفسها تنصح بتجنّب تباعد الأحرف في الخطوط المتّصلة](https://drafts.csswg.org/css-text-3/#cursive-tracking) لأن المتصفحات لا تتعامل معه بطريقة موحّدة."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-arabic-rtl-ux-design",
+  "field": "bodyEn",
+  "from": "Arabic runs longer for the same meaning — often twenty to thirty per cent — and you find out",
+  "to": "In my projects the Arabic has usually run longer for the same meaning, and you find out"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-arabic-rtl-ux-design",
+  "field": "bodyAr",
+  "from": "والعربية أطول للمعنى نفسه، بنسبة عشرين إلى ثلاثين بالمئة غالبًا، وتكتشف ذلك",
+  "to": "والعربية في مشاريعي جاءت غالبًا أطول للمعنى نفسه، وتكتشف ذلك"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-arabic-rtl-ux-design",
+  "field": "bodyEn",
+  "from": "Modern CSS gives you the whole set",
+  "to": "[Modern CSS gives you the whole set](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values)"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-arabic-rtl-ux-design",
+  "field": "bodyAr",
+  "from": "توفّر لك CSS الحديثة المجموعة كاملة",
+  "to": "[توفّر لك CSS الحديثة المجموعة كاملة](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values)"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-design-tokens-multi-",
+  "field": "bodyEn",
+  "from": "Arabic text runs longer than English for the same meaning, so a padding value chosen against English copy will be too tight the moment the real Arabic arrives.",
+  "to": "In my bilingual projects the Arabic has usually run longer than the English for the same meaning, so a padding value chosen against English copy tends to be too tight the moment the real Arabic arrives."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-design-tokens-multi-",
+  "field": "bodyAr",
+  "from": "النص العربي أطول من الإنجليزي للمعنى نفسه، فقيمة حشوة اختيرت على نصّ إنجليزي ستكون ضيّقة لحظة وصول العربية الحقيقية.",
+  "to": "في مشاريعي ثنائية اللغة جاء النص العربي غالبًا أطول من الإنجليزي للمعنى نفسه، فقيمة حشوة اختيرت على نصّ إنجليزي تكون في الغالب ضيّقة لحظة وصول العربية الحقيقية."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-motion-ux-microinter",
+  "field": "bodyEn",
+  "from": "*Is something happening?* Anything over about a second needs a signal, or the user starts pressing again.",
+  "to": "*Is something happening?* [Anything over about a second needs a signal](https://www.nngroup.com/articles/response-times-3-important-limits/), or the user starts pressing again."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-motion-ux-microinter",
+  "field": "bodyAr",
+  "from": "أي عملية تتجاوز الثانية تقريبًا تحتاج إشارة، وإلا بدأ المستخدم يضغط من جديد.",
+  "to": "[أي عملية تتجاوز الثانية تقريبًا تحتاج إشارة](https://www.nngroup.com/articles/response-times-3-important-limits/)، وإلا بدأ المستخدم يضغط من جديد."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-motion-ux-microinter",
+  "field": "bodyEn",
+  "from": "Between 150 and 300 milliseconds for most interface transitions. Under 100 reads as a glitch. Over 400 and the user is ahead of the interface, which is the worst place for them to be.",
+  "to": "[Nielsen Norman Group puts most interface animations between 100 and 500 milliseconds](https://www.nngroup.com/articles/animation-duration/): about 100 for simple feedback like a toggle, longer for transitions that change more of the screen. I stay near the short end, because when motion drags the user is ahead of the interface, which is the worst place for them to be."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-motion-ux-microinter",
+  "field": "bodyAr",
+  "from": "بين 150 و300 جزء من الألف من الثانية لمعظم انتقالات الواجهة. ما دون المئة يُقرأ خللًا. وما فوق الأربعمئة يجعل المستخدم أسبق من الواجهة، وهو أسوأ موضع يمكن أن يكون فيه.",
+  "to": "[تضع مجموعة نيلسن نورمان معظم حركات الواجهة بين 100 و500 جزء من الألف من الثانية](https://www.nngroup.com/articles/animation-duration/): نحو 100 للتغذية الراجعة البسيطة مثل مفتاح التبديل، وأطول من ذلك للانتقالات التي تغيّر جزءًا أكبر من الشاشة. وأنا أبقى قرب الحد الأدنى، لأن الحركة حين تطول تجعل المستخدم أسبق من الواجهة، وهو أسوأ موضع يمكن أن يكون فيه."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-motion-ux-microinter",
+  "field": "bodyEn",
+  "from": "Width, height, top, left. They force the browser to recalculate layout on every frame and they will stutter on the mid-range Android phone most of your users actually own.",
+  "to": "Width, height, top, left. [They force the browser to recalculate layout on every frame](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Animation_performance_and_frame_rate), and they will stutter on a mid-range Android phone."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-motion-ux-microinter",
+  "field": "bodyAr",
+  "from": "العرض والارتفاع والموضع العلوي والجانبي. كلها تجبر المتصفح على إعادة حساب التخطيط في كل إطار، وستتقطّع الحركة على هاتف أندرويد متوسط، وهو ما يملكه معظم مستخدميك فعلًا.",
+  "to": "العرض والارتفاع والموضع العلوي والجانبي. [كلها تجبر المتصفح على إعادة حساب التخطيط في كل إطار](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Animation_performance_and_frame_rate)، وستتقطّع الحركة على هاتف أندرويد متوسط."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-react-server-compone",
+  "field": "bodyEn",
+  "from": "A server component runs on the server, once, and sends HTML.",
+  "to": "A server component runs only on the server, once at build time or once per request, and [sends its rendered result rather than its code](https://react.dev/reference/rsc/server-components)."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-react-server-compone",
+  "field": "bodyAr",
+  "from": "مكوّن الخادم ينفَّذ على الخادم مرة واحدة ويرسل HTML.",
+  "to": "مكوّن الخادم ينفَّذ على الخادم وحده، مرة عند البناء أو مرة مع كل طلب، و[يرسل ناتج العرض لا شيفرته](https://react.dev/reference/rsc/server-components)."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-react-server-compone",
+  "field": "bodyEn",
+  "from": "If a client component pulls in a module that reads process.env, it breaks at build time, and the error points at the import, not the design mistake underneath.",
+  "to": "If a client component pulls in a module that reads process.env, [Next.js replaces every variable without the NEXT_PUBLIC_ prefix with an empty string](https://nextjs.org/docs/app/getting-started/server-and-client-components), so nothing fails until the page misbehaves. Mark that module with server-only and the build fails instead, though the error points at the import, not the design mistake underneath."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-react-server-compone",
+  "field": "bodyAr",
+  "from": "فإن سحب مكوّن عميل وحدةً تقرأ متغيّرات البيئة، انكسر البناء، وأشار الخطأ إلى سطر الاستيراد لا إلى الخطأ التصميمي تحته.",
+  "to": "فإن سحب مكوّن عميل وحدةً تقرأ متغيّرات البيئة، [استبدل Next.js كل متغيّر لا يبدأ بـ NEXT_PUBLIC_ بنصّ فارغ](https://nextjs.org/docs/app/getting-started/server-and-client-components)، فلا ينكسر شيء حتى تتصرّف الصفحة بغرابة. وإن وسمت تلك الوحدة بـ server-only انكسر البناء بدلًا من ذلك، لكن الخطأ يشير إلى سطر الاستيراد لا إلى الخطأ التصميمي تحته."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-react-server-compone",
+  "field": "bodyEn",
+  "from": "Calling revalidatePath with \"layout\" walks the whole subtree",
+  "to": "[Calling revalidatePath with \"layout\"](https://nextjs.org/docs/app/api-reference/functions/revalidatePath) walks the whole subtree"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-react-server-compone",
+  "field": "bodyAr",
+  "from": "استدعاء revalidatePath بخيار «layout» يمشي على الشجرة الفرعية كلها",
+  "to": "[استدعاء revalidatePath بخيار «layout»](https://nextjs.org/docs/app/api-reference/functions/revalidatePath) يمشي على الشجرة الفرعية كلها"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-core-web-vitals-inp-",
+  "field": "bodyEn",
+  "from": "INP watches every interaction across the visit — taps, clicks, key presses — and reports close to the worst one.",
+  "to": "[INP watches every interaction across the visit](https://developer.mozilla.org/en-US/docs/Glossary/Interaction_to_next_paint) — taps, clicks, key presses — and reports close to the worst one."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-core-web-vitals-inp-",
+  "field": "bodyAr",
+  "from": "يراقب INP كل تفاعل خلال الزيارة (ضغطات ونقرات ومفاتيح) ويبلّغ عمّا يقارب أسوأها.",
+  "to": "[يراقب INP كل تفاعل خلال الزيارة](https://developer.mozilla.org/en-US/docs/Glossary/Interaction_to_next_paint) (ضغطات ونقرات ومفاتيح) ويبلّغ عمّا يقارب أسوأها."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-core-web-vitals-inp-",
+  "field": "bodyEn",
+  "from": "Under 200 milliseconds is good. Over 500 and people describe your site as slow even if it loaded instantly.",
+  "to": "[Under 200 milliseconds is good, and over 500 is rated poor](https://web.dev/articles/inp), even if the page loaded instantly."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-core-web-vitals-inp-",
+  "field": "bodyAr",
+  "from": "ما دون 200 جزء من الألف جيد. وما فوق 500 يجعل الناس يصفون موقعك بالبطيء ولو حُمّل فورًا.",
+  "to": "[ما دون 200 جزء من الألف جيد، وما فوق 500 يُصنَّف ضعيفًا](https://web.dev/articles/inp)، ولو حُمّلت الصفحة فورًا."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-core-web-vitals-inp-",
+  "field": "bodyEn",
+  "from": "and the mid-range Android phone that most of an Arabic-speaking audience is browsing on will behave nothing like your laptop.",
+  "to": "and a mid-range Android phone will behave nothing like your laptop."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-core-web-vitals-inp-",
+  "field": "bodyAr",
+  "from": "وهاتف أندرويد المتوسط الذي يتصفّح به معظم الجمهور العربي لن يتصرّف كحاسوبك المحمول إطلاقًا.",
+  "to": "وهاتف أندرويد متوسط لن يتصرّف كحاسوبك المحمول إطلاقًا."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-typography-trends-20",
+  "field": "bodyEn",
+  "from": "On this site, Tajawal carries every weight from 300 to 900 in a single load, which means I can use 500 for a subheading and 700 for a heading without thinking about the cost.",
+  "to": "Tajawal, the Arabic face on this site, is not a variable font, though: [Google Fonts ships it as separate static files](https://fonts.google.com/specimen/Tajawal) for 200, 300, 400, 500, 700, 800 and 900, so each of the four weights I load here is its own download. A variable Arabic family such as [Cairo](https://fonts.google.com/specimen/Cairo) carries its whole range, 200 to 1000, in one file, and there I could use 500 for a subheading and 700 for a heading without thinking about the cost."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-typography-trends-20",
+  "field": "bodyAr",
+  "from": "في هذا الموقع يحمل خط تجوّل كل الأوزان من 300 إلى 900 في تحميل واحد، ما يعني أنني أستطيع استخدام 500 لعنوان فرعي و700 لعنوان رئيسي من دون التفكير في الكلفة.",
+  "to": "لكن خط تجوّل الذي أستخدمه في هذا الموقع ليس خطًا متغيّرًا: [توفّره Google Fonts ملفات ثابتة منفصلة](https://fonts.google.com/specimen/Tajawal) للأوزان 200 و300 و400 و500 و700 و800 و900، فكل وزن من الأوزان الأربعة التي أحمّلها هنا ملف مستقل. أما خط عربي متغيّر مثل [Cairo](https://fonts.google.com/specimen/Cairo) فيحمل مداه كله، من 200 إلى 1000، في ملف واحد، وفيه أستطيع استخدام 500 لعنوان فرعي و700 لعنوان رئيسي من دون التفكير في الكلفة."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-typography-trends-20",
+  "field": "bodyEn",
+  "from": "Tracking that tightens a Latin heading breaks the joins between Arabic letters, and the result is a word that no longer reads as a word.",
+  "to": "Tracking that tightens a Latin heading can break the joins between Arabic letters, and the result is a word that no longer reads as a word. [The CSS spec itself tells authors to avoid it on cursive scripts](https://drafts.csswg.org/css-text-3/#cursive-tracking)."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-typography-trends-20",
+  "field": "bodyAr",
+  "from": "التضييق الذي يحسّن عنوانًا لاتينيًا يكسر وصلات الحروف العربية، فتخرج كلمة لم تعد تُقرأ كلمةً.",
+  "to": "التضييق الذي يحسّن عنوانًا لاتينيًا قد يكسر وصلات الحروف العربية، فتخرج كلمة لم تعد تُقرأ كلمةً. و[مواصفة CSS نفسها تنصح بتجنّبه في الخطوط المتّصلة](https://drafts.csswg.org/css-text-3/#cursive-tracking)."
+ },
+ {
+  "file": "articles",
+  "id": "art-taste-gap-prompt-design",
+  "field": "bodyEn",
+  "from": "Research out of Berkeley this year named the problem:",
+  "to": "[Research out of UC Berkeley's School of Information](https://www.ischool.berkeley.edu/projects/2026/aesthetic-taste-and-its-limits-breakdowns-prompt-mediated-design-user-interfaces) this year named the problem:"
+ },
+ {
+  "file": "articles",
+  "id": "art-taste-gap-prompt-design",
+  "field": "bodyAr",
+  "from": "بحثٌ من جامعة بيركلي هذا العام سمّى المسألة باسمها:",
+  "to": "[بحثٌ من كلية المعلومات في جامعة بيركلي](https://www.ischool.berkeley.edu/projects/2026/aesthetic-taste-and-its-limits-breakdowns-prompt-mediated-design-user-interfaces) هذا العام سمّى المسألة باسمها:"
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "titleEn",
+  "from": "Sixty Per Cent of Figma Files Were Made by Non-Designers",
+  "to": "Sixty Per Cent of Figma Make Files Were Made by Non-Designers"
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "titleAr",
+  "from": "ستّون بالمئة من ملفّات فيغما صنعها غير مصمّمين",
+  "to": "ستّون بالمئة من ملفّات Figma Make صنعها غير مصمّمين"
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "bodyEn",
+  "from": "## Sixty per cent of Figma files were made by non-designers",
+  "to": "## Sixty per cent of Figma Make files were made by non-designers"
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "bodyAr",
+  "from": "## ستّون بالمئة من ملفّات فيغما صنعها غير مصمّمين",
+  "to": "## ستّون بالمئة من ملفّات Figma Make صنعها غير مصمّمين"
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "bodyEn",
+  "from": "A number from this year is worth stopping on: sixty per cent of the Figma files created in the past year were made by people who are not designers.",
+  "to": "A number from this year is worth stopping on: [according to Figma's CEO on its February 2026 earnings call](https://www.fool.com/earnings/call-transcripts/2026/02/18/figma-fig-q4-2025-earnings-call-transcript/), nearly sixty per cent of the files created in Figma Make, its AI prompt-to-app tool, in 2025 were made by people who are not designers: developers, product managers, marketers."
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "bodyAr",
+  "from": "رقمٌ من هذا العام يستحقّ التوقّف عنده: ستّون بالمئة من ملفّات Figma التي أُنشئت في العام الماضي صنعها أشخاص ليسوا مصمّمين.",
+  "to": "رقمٌ من هذا العام يستحقّ التوقّف عنده: [بحسب ما قاله الرئيس التنفيذي لـFigma في مؤتمر نتائجها في شباط 2026](https://www.fool.com/earnings/call-transcripts/2026/02/18/figma-fig-q4-2025-earnings-call-transcript/)، فإنّ قرابة ستّين بالمئة من الملفّات التي أُنشئت في Figma Make، أداة الشركة لتوليد التصاميم بالأوامر النصّية، خلال 2025 صنعها أشخاص ليسوا مصمّمين: مطوّرون ومديرو منتجات ومسوّقون."
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "bodyEn",
+  "from": "If sixty per cent of files are made by non-designers, then sixty per cent of the visual decisions in a company are being made outside your review.",
+  "to": "If most of what gets made in a tool like Make comes from non-designers, then a growing share of the visual decisions in a company are being made outside your review."
+ },
+ {
+  "file": "articles",
+  "id": "art-non-designers-in-figma",
+  "field": "bodyAr",
+  "from": "إن كان ستّون بالمئة من الملفّات يصنعها غير مصمّمين، فإنّ ستّين بالمئة من القرارات البصرية في الشركة تُتّخذ خارج رقابتك.",
+  "to": "إن كان معظم ما يُصنع في أداة مثل Make يأتي من غير المصمّمين، فإنّ حصّة متزايدة من القرارات البصرية في الشركة تُتّخذ خارج رقابتك."
+ },
+ {
+  "file": "articles",
+  "id": "art-tool-fatigue-seven-tools",
+  "field": "titleEn",
+  "from": "From Three Tools to Seven, and Half of Us Are Still Looking",
+  "to": "From Three Tools to Seven, and Still Looking"
+ },
+ {
+  "file": "articles",
+  "id": "art-tool-fatigue-seven-tools",
+  "field": "titleAr",
+  "from": "من ثلاث أدوات إلى سبع، ونصفنا ما زال يبحث",
+  "to": "من ثلاث أدوات إلى سبع، وما زلنا نبحث"
+ },
+ {
+  "file": "articles",
+  "id": "art-tool-fatigue-seven-tools",
+  "field": "bodyEn",
+  "from": "## From three tools to seven, and half of us are still looking",
+  "to": "## From three tools to seven, and still looking"
+ },
+ {
+  "file": "articles",
+  "id": "art-tool-fatigue-seven-tools",
+  "field": "bodyAr",
+  "from": "## من ثلاث أدوات إلى سبع، ونصفنا ما زال يبحث",
+  "to": "## من ثلاث أدوات إلى سبع، وما زلنا نبحث"
+ },
+ {
+  "file": "articles",
+  "id": "art-tool-fatigue-seven-tools",
+  "field": "bodyEn",
+  "from": "In 2026 the average designer's toolstack went from three tools to seven. Close to half of those surveyed said they are still searching for a setup they can settle into.",
+  "to": "In 2026 the average designer's AI toolkit went from three tools to seven, [according to the AI in Design 2026 report](https://foundationcapital.com/ideas/how-ai-is-reshaping-design-in-tech) from Designer Fund and Foundation Capital, a survey of more than 900 designers."
+ },
+ {
+  "file": "articles",
+  "id": "art-tool-fatigue-seven-tools",
+  "field": "bodyAr",
+  "from": "في 2026 ارتفع متوسّط عدد الأدوات التي يستعملها المصمّم من ثلاث إلى سبع. وقرابة نصف من سُئلوا قالوا إنهم ما زالوا يبحثون عن إعدادهم المستقرّ.",
+  "to": "في 2026 ارتفع متوسّط عدد أدوات الذكاء الاصطناعي التي يستعملها المصمّم من ثلاث إلى سبع، [بحسب تقرير AI in Design 2026](https://foundationcapital.com/ideas/how-ai-is-reshaping-design-in-tech) الصادر عن Designer Fund وFoundation Capital، والمبني على استطلاع شمل أكثر من 900 مصمّم."
+ },
+ {
+  "file": "articles",
+  "id": "art-designing-alongside-ai-loneliness",
+  "field": "bodyEn",
+  "from": "In this year's reports on design and AI, an unexpected word keeps appearing: lonely.",
+  "to": "In this year's reports on design and AI, [such as the AI in Design Report 2026](https://stateofaidesign.com/), an unexpected word keeps appearing: lonely."
+ },
+ {
+  "file": "articles",
+  "id": "art-designing-alongside-ai-loneliness",
+  "field": "bodyAr",
+  "from": "في تقارير هذا العام عن التصميم والذكاء الاصطناعي، يتكرّر وصفٌ لم يكن متوقّعًا: الوحدة.",
+  "to": "في تقارير هذا العام عن التصميم والذكاء الاصطناعي، [ومنها تقرير AI in Design 2026](https://stateofaidesign.com/)، يتكرّر وصفٌ لم يكن متوقّعًا: الوحدة."
+ },
+ {
+  "file": "articles",
+  "id": "art-contrast-color-browser-decides",
+  "field": "bodyEn",
+  "from": "`contrast-color()` reached Baseline in April 2026. You give it a background colour and it returns a text colour that reads legibly on top, without you choosing it.",
+  "to": "`contrast-color()` [reached Baseline in April 2026](https://web.dev/blog/web-platform-04-2026). You give it a background colour and it returns black or white, whichever contrasts more with it, without you choosing it."
+ },
+ {
+  "file": "articles",
+  "id": "art-contrast-color-browser-decides",
+  "field": "bodyAr",
+  "from": "وصلت `contrast-color()` إلى Baseline في نيسان 2026. تعطيها لون خلفية، فتعيد لك لون نصّ يحقّق تباينًا مقروءًا فوقه، من غير أن تختاره أنت.",
+  "to": "وصلت `contrast-color()` [إلى Baseline في نيسان 2026، بحسب web.dev](https://web.dev/blog/web-platform-04-2026). تعطيها لون خلفية، فتعيد لك الأسود أو الأبيض، أيّهما أعلى تباينًا معه، من غير أن تختاره أنت."
+ },
+ {
+  "file": "articles",
+  "id": "art-contrast-color-browser-decides",
+  "field": "bodyEn",
+  "from": "`contrast-color()` moves that calculation to the place where the browser actually knows the final colour, after transparency and layering and everything else that affects it.",
+  "to": "`contrast-color()` moves that calculation into the browser, where it runs on the colour's actual value at render time, whether that value comes from a client's setting, a variable or a theme switch."
+ },
+ {
+  "file": "articles",
+  "id": "art-contrast-color-browser-decides",
+  "field": "bodyAr",
+  "from": "و`contrast-color()` تنقل هذا الحساب إلى المكان الذي يعرف فيه المتصفّح اللون النهائي فعلًا، بعد الشفافية والطبقات وكلّ ما يؤثّر فيه.",
+  "to": "و`contrast-color()` تنقل هذا الحساب إلى المتصفّح، فيُجرى على القيمة الفعلية للّون لحظة العرض، سواء جاءت من إعداد يختاره العميل أو من متغيّر أو من تبديل بين الوضعين."
+ },
+ {
+  "file": "articles",
+  "id": "art-contrast-color-browser-decides",
+  "field": "bodyEn",
+  "from": "In roughly the same month Trusted Types reached Baseline, moving part of the security decision into the browser as well.",
+  "to": "A few weeks earlier, in [February 2026, Trusted Types reached Baseline](https://web.dev/blog/baseline-digest-feb-2026), moving part of the security decision into the browser as well."
+ },
+ {
+  "file": "articles",
+  "id": "art-contrast-color-browser-decides",
+  "field": "bodyAr",
+  "from": "في الشهر نفسه تقريبًا وصلت Trusted Types إلى Baseline، فانتقل جزء من قرار الأمان إلى المتصفّح أيضًا.",
+  "to": "وقبلها بأسابيع، [في شباط 2026، وصلت Trusted Types إلى Baseline](https://web.dev/blog/baseline-digest-feb-2026)، فانتقل جزء من قرار الأمان إلى المتصفّح أيضًا."
+ },
+ {
+  "file": "articles",
+  "id": "art-container-queries-end-of-page",
+  "field": "bodyEn",
+  "from": "Container style queries reached Baseline in 2026, and browsers now support querying by container name alone with no extra setup.",
+  "to": "Container style queries [reached Baseline in May 2026](https://web.dev/blog/web-platform-05-2026), and browsers now support querying by container name alone with no extra setup."
+ },
+ {
+  "file": "articles",
+  "id": "art-container-queries-end-of-page",
+  "field": "bodyAr",
+  "from": "وصلت container style queries إلى Baseline في 2026،",
+  "to": "وصلت container style queries [إلى Baseline في أيار 2026، بحسب web.dev](https://web.dev/blog/web-platform-05-2026)،"
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-ux-research-on-a-bud",
+  "field": "bodyEn",
+  "from": "The serious usability problems show up in the first few sessions, and the fifth person rarely tells you something the first four did not.",
+  "to": "The serious usability problems show up in the first few sessions, and, [as Nielsen Norman Group found](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/), the fifth person rarely tells you something the first four did not."
+ },
+ {
+  "file": "articles",
+  "id": "art-2026-ux-research-on-a-bud",
+  "field": "bodyAr",
+  "from": "المشكلات الجدّية في سهولة الاستخدام تظهر في الجلسات الأولى، ونادرًا ما يخبرك الخامس بشيء لم يخبرك به الأربعة قبله.",
+  "to": "المشكلات الجدّية في سهولة الاستخدام تظهر في الجلسات الأولى، و[كما وجدت مجموعة Nielsen Norman](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/)، نادرًا ما يخبرك الخامس بشيء لم يخبرك به الأربعة قبله."
+ },
+ {
+  "file": "articles",
+  "id": "art-when-to-delete-a-dependency",
+  "field": "bodyEn",
+  "from": "In 2026 alone, capabilities that used to require libraries landed in Baseline: computing a contrasting colour, defining shapes inside CSS, styling scrollbars, sanitising input inside the browser itself.",
+  "to": "In 2026 alone, capabilities that used to require libraries landed in Baseline, among them [computing a contrasting colour](https://web.dev/blog/baseline-digest-apr-2026) and [defining shapes inside CSS](https://web.dev/blog/baseline-digest-feb-2026). Scrollbar colouring [got there at the end of 2025](https://web.dev/blog/web-platform-12-2025), and sanitising input inside the browser itself has already shipped in Chrome and Firefox."
+ },
+ {
+  "file": "articles",
+  "id": "art-when-to-delete-a-dependency",
+  "field": "bodyAr",
+  "from": "في 2026 وحدها دخلت إلى Baseline قدرات كانت تحتاج مكتبات: حساب لون متباين، وتعريف الأشكال داخل CSS، وتنسيق أشرطة التمرير، وتعقيم المدخلات داخل المتصفّح نفسه.",
+  "to": "في 2026 وحدها دخلت إلى Baseline قدرات كانت تحتاج مكتبات، منها [حساب لون متباين](https://web.dev/blog/baseline-digest-apr-2026) و[تعريف الأشكال داخل CSS](https://web.dev/blog/baseline-digest-feb-2026). وسبقها تلوين أشرطة التمرير [في أواخر 2025](https://web.dev/blog/web-platform-12-2025)، أمّا تعقيم المدخلات داخل المتصفّح نفسه فقد وصل بالفعل إلى Chrome وFirefox."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "titleEn",
+  "from": "Two Per Cent of the Content, and Half Again the Return",
+  "to": "Written in Arabic, Not Translated Into It"
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "titleAr",
+  "from": "اثنان بالمئة من المحتوى، وعائد أعلى بمقدار النصف",
+  "to": "مكتوب بالعربية لا مترجم إليها"
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "excerptEn",
+  "from": "The clearest supply-and-demand gap in the digital market: demand for Arabic content is higher and supply is close to absent.",
+  "to": "Arabic content written for its reader, rather than translated for them, is still rare."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "excerptAr",
+  "from": "أوضح فجوة عرض وطلب في السوق الرقمية: الطلب على المحتوى العربي أعلى، والعرض شبه معدوم.",
+  "to": "المحتوى العربي المكتوب لقارئه، لا المترجَم له، ما زال نادرًا."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "bodyEn",
+  "from": "## Two per cent of the content, and half again the return\n\nTwo figures from this year deserve to be placed side by side: only two per cent of the world's marketing content is written in Arabic, and Arabic content in Gulf markets delivers thirty-five to fifty per cent higher engagement than its English equivalent.\n\nPut those together and you have one of the clearest supply-and-demand gaps in the digital market today. Demand is higher and supply is close to absent.",
+  "to": "## Written in Arabic, not translated into it\n\nArabic content written for its reader, rather than translated for them, is still rare, even in markets where Arabic is the language of daily life. That is one of the clearest gaps in the digital market today."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "bodyAr",
+  "from": "## اثنان بالمئة من المحتوى، وعائد أعلى بمقدار النصف\n\nرقمان من هذا العام يستحقّان أن يوضعا جنبًا إلى جنب: اثنان بالمئة فقط من المحتوى التسويقي في العالم مكتوب بالعربية، والمحتوى العربي في أسواق الخليج يحقّق تفاعلًا أعلى بنسبة خمسة وثلاثين إلى خمسين بالمئة من نظيره الإنجليزي.\n\nضع الرقمين معًا وستحصل على واحدة من أوضح فجوات العرض والطلب في السوق الرقمية اليوم: الطلب أعلى، والعرض شبه معدوم.",
+  "to": "## مكتوب بالعربية لا مترجم إليها\n\nما زال المحتوى العربي المكتوب لقارئه، لا المترجَم له، نادرًا، حتى في أسواق العربيةُ فيها لغة الحياة اليومية. وهذه واحدة من أوضح الفجوات في السوق الرقمية اليوم."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "bodyEn",
+  "from": "Reading the number as an invitation to produce volume.\n\nTwo per cent does not mean the market needs more Arabic content of any kind. It means most of the Arabic content that exists is translation, and that the higher engagement comes from what was written in Arabic in the first place. Doubling the volume of translation raises the figure and not the engagement.",
+  "to": "Reading the gap as an invitation to produce volume.\n\nThe gap does not mean the market needs more Arabic content of any kind. It means too much of the Arabic content that exists is translation, and that what readers respond to is what was written in Arabic in the first place. Doubling the volume of translation raises the count and not the engagement."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "bodyAr",
+  "from": "أن يُقرأ الرقم على أنه دعوة لإنتاج كمّ.\n\nاثنان بالمئة لا تعني أنّ السوق يحتاج مزيدًا من المحتوى العربي أيًّا كان. تعني أنّ المحتوى العربي الموجود معظمه ترجمة، وأنّ التفاعل الأعلى يأتي ممّا هو مكتوب أصلًا بالعربية. ومضاعفة كمّ الترجمة تزيد الرقم ولا تزيد التفاعل.",
+  "to": "أن تُقرأ الفجوة على أنها دعوة لإنتاج كمّ.\n\nالفجوة لا تعني أنّ السوق يحتاج مزيدًا من المحتوى العربي أيًّا كان. تعني أنّ كثيرًا من المحتوى العربي الموجود ترجمة، وأنّ ما يتفاعل معه القارئ هو ما كُتب أصلًا بالعربية. ومضاعفة كمّ الترجمة تزيد العدد ولا تزيد التفاعل."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "bodyEn",
+  "from": "The second gives you a message, and that is the one that earns the fifty per cent.",
+  "to": "The second gives you a message, and that is the one that earns the engagement."
+ },
+ {
+  "file": "articles",
+  "id": "art-two-percent-arabic-content",
+  "field": "bodyAr",
+  "from": "والثاني يعطيك رسالة، وهذه هي التي تحقّق الخمسين بالمئة.",
+  "to": "والثاني يعطيك رسالة، وهذه هي التي تصنع التفاعل."
+ },
+ {
+  "file": "articles",
+  "id": "art-msa-for-search-dialect-for-social",
+  "field": "bodyEn",
+  "from": "One of the rules that settled this year in Arabic content work: Modern Standard Arabic for search and reference, dialect for engagement and social.",
+  "to": "One rule I rely on in Arabic content work: Modern Standard Arabic for search and reference, dialect for engagement and social."
+ },
+ {
+  "file": "articles",
+  "id": "art-msa-for-search-dialect-for-social",
+  "field": "bodyAr",
+  "from": "من القواعد التي ترسّخت هذا العام في العمل على المحتوى العربي: الفصحى للبحث والمراجع، والمحكية للتفاعل والمنصّات الاجتماعية.",
+  "to": "من القواعد التي أعتمدها في العمل على المحتوى العربي: الفصحى للبحث والمراجع، والمحكية للتفاعل والمنصّات الاجتماعية."
+ },
+ {
+  "file": "articles",
+  "id": "art-translation-is-not-localization",
+  "field": "bodyEn",
+  "from": "Localisation became a decisive success factor in 2026 rather than a final step, and yet most of what gets called localisation is still translation wearing a different name.",
+  "to": "Localisation is a decisive success factor rather than a final step, and yet most of what gets called localisation is still translation wearing a different name."
+ },
+ {
+  "file": "articles",
+  "id": "art-translation-is-not-localization",
+  "field": "bodyAr",
+  "from": "صار التوطين في 2026 عامل نجاح حاسم لا خطوة أخيرة، ومع ذلك ما زال معظم ما يُسمّى توطينًا ترجمةً بثوب آخر.",
+  "to": "التوطين عامل نجاح حاسم لا خطوة أخيرة، ومع ذلك ما زال معظم ما يُسمّى توطينًا ترجمةً بثوب آخر."
+ },
+ {
+  "file": "articles",
+  "id": "art-translation-is-not-localization",
+  "field": "bodyEn",
+  "from": "**Layout.** Arabic runs longer for the same meaning, and space measured against English will be tight.",
+  "to": "**Layout.** Translated text [rarely fits the space measured for English](https://www.w3.org/International/articles/article-text-size/), and Arabic also needs more height than Latin, so a layout measured against English will be tight."
+ },
+ {
+  "file": "articles",
+  "id": "art-translation-is-not-localization",
+  "field": "bodyAr",
+  "from": "**التخطيط.** النصّ العربي أطول للمعنى نفسه، ومساحةٌ قيست على الإنجليزية ستضيق.",
+  "to": "**التخطيط.** النصّ المترجَم [نادرًا ما يتّسع له المكان الذي قيس على الإنجليزية](https://www.w3.org/International/articles/article-text-size/)، والعربية تحتاج فوق ذلك ارتفاعًا أكبر من اللاتينية، فمساحةٌ قيست على الإنجليزية ستضيق."
+ },
+ {
+  "file": "articles",
+  "id": "art-the-baseline-device",
+  "field": "bodyEn",
+  "from": "More than eighty per cent of online purchases in Saudi Arabia happen on a phone. It is a figure quoted often and understood rarely, because the usual conclusion drawn from it is design for the small screen, which is the smallest thing in it.",
+  "to": "In markets like Saudi Arabia, we hear constantly that people shop on their phones. It is said often and understood rarely, because the usual conclusion drawn from it is design for the small screen, which is the smallest thing in it."
+ },
+ {
+  "file": "articles",
+  "id": "art-the-baseline-device",
+  "field": "bodyAr",
+  "from": "أكثر من ثمانين بالمئة من عمليات الشراء عبر الإنترنت في السعودية تتمّ من الهاتف. وهذا رقم يُقتبس كثيرًا ويُفهَم قليلًا، لأنّ الاستنتاج الشائع منه أن نصمّم للشاشة الصغيرة، وهو أصغر ما فيه.",
+  "to": "نسمع باستمرار أنّ الناس في أسواق مثل السعودية يتسوّقون من هواتفهم. وهذه عبارة تُقال كثيرًا وتُفهَم قليلًا، لأنّ الاستنتاج الشائع منها أن نصمّم للشاشة الصغيرة، وهو أصغر ما فيها."
+ },
+ {
+  "file": "articles",
+  "id": "art-arabic-script-is-structure",
+  "field": "bodyEn",
+  "from": "so an Arabic line needs more vertical room for the same meaning.",
+  "to": "so an Arabic line [needs more vertical room](https://www.w3.org/International/articles/article-text-size/) for the same meaning."
+ },
+ {
+  "file": "articles",
+  "id": "art-arabic-script-is-structure",
+  "field": "bodyAr",
+  "from": "فالسطر العربي يحتاج مساحة رأسية أكبر للمعنى نفسه.",
+  "to": "فالسطر العربي [يحتاج مساحة رأسية أكبر](https://www.w3.org/International/articles/article-text-size/) للمعنى نفسه."
+ },
+ {
+  "file": "articles",
+  "id": "art-arabic-script-is-structure",
+  "field": "bodyEn",
+  "from": "**And horizontal length.** Arabic text runs twenty to thirty per cent longer for the same meaning, so any space measured against English will be tight.",
+  "to": "**And horizontal length.** Text rarely keeps its English length once it changes language, and [short strings grow the most](https://www.w3.org/International/articles/article-text-size/), so any space measured against English will be tight."
+ },
+ {
+  "file": "articles",
+  "id": "art-arabic-script-is-structure",
+  "field": "bodyAr",
+  "from": "**والطول الأفقي.** النصّ العربي أطول بعشرين إلى ثلاثين بالمئة للمعنى نفسه، فكلّ مساحة قيست على الإنجليزية ستضيق.",
+  "to": "**والطول الأفقي.** النصّ نادرًا ما يحافظ على طوله الإنجليزي حين ينتقل إلى لغة أخرى، و[النصوص القصيرة هي الأكثر تمدّدًا](https://www.w3.org/International/articles/article-text-size/)، فكلّ مساحة قيست على الإنجليزية ستضيق."
+ },
+ {
+  "file": "articles",
+  "id": "art-css-shape-function",
+  "field": "bodyEn",
+  "from": "The `shape()` function reached Baseline in February 2026, making it possible",
+  "to": "The `shape()` function [reached Baseline in February 2026](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/basic-shape/shape), making it possible"
+ },
+ {
+  "file": "articles",
+  "id": "art-css-shape-function",
+  "field": "bodyAr",
+  "from": "وصلت الدالّة `shape()` إلى Baseline في شباط 2026،",
+  "to": "وصلت الدالّة `shape()` إلى Baseline في شباط 2026 ([بحسب MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/basic-shape/shape))،"
+ },
+ {
+  "file": "articles",
+  "id": "art-css-shape-function",
+  "field": "bodyEn",
+  "from": "Before it, the only alternative was `path()` in SVG syntax — a string of absolute numbers with no relationship to anything else in your system.",
+  "to": "Before it, a free-form path with curves in CSS meant [`path()` in SVG syntax](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/basic-shape) — a string of absolute numbers with no relationship to anything else in your system."
+ },
+ {
+  "file": "articles",
+  "id": "art-css-shape-function",
+  "field": "bodyAr",
+  "from": "وقبلها كان البديل الوحيد هو `path()` بصياغة SVG، أي سلسلة أرقام مطلقة لا علاقة لها بأيّ شيء آخر في نظامك.",
+  "to": "وقبلها، كان رسم مسار حرّ بمنحنيات داخل CSS يعني [`path()` بصياغة SVG](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/basic-shape)، أي سلسلة أرقام مطلقة لا علاقة لها بأيّ شيء آخر في نظامك."
+ },
+ {
+  "file": "articles",
+  "id": "art-systems-beat-touches",
+  "field": "bodyEn",
+  "from": "Colour gets recalled first, then the typeface, then the rhythm of the layout. The clever idea in the mark went unnoticed by most of the people who saw it, because a logo is seen at about a centimetre across in most of its appearances.",
+  "to": "What stays is the colour, the typeface and the rhythm of the layout. The clever idea in the mark often goes unnoticed, because a logo appears small in most of its placements."
+ },
+ {
+  "file": "articles",
+  "id": "art-systems-beat-touches",
+  "field": "bodyAr",
+  "from": "اللون هو ما يُذكر أوّلًا، ثم الخطّ، ثم إيقاع التخطيط. أمّا الفكرة الذكيّة في الشعار فمعظم من رأوها لم ينتبهوا إليها أصلًا، لأنّ الشعار يُرى بحجم سنتيمتر واحد في معظم مواضعه.",
+  "to": "ما يبقى هو اللون والخطّ وإيقاع التخطيط. أمّا الفكرة الذكيّة في الشعار فكثيرًا ما تمرّ دون أن ينتبه إليها أحد، لأنّ الشعار يظهر صغيرًا في معظم مواضعه."
+ },
+ {
+  "file": "articles",
+  "id": "art-measuring-generated-quality",
+  "field": "bodyEn",
+  "from": "Benchmarks appeared this year attempting to evaluate how well generation tools produce interfaces.",
+  "to": "Benchmarks have appeared attempting to evaluate how well generation tools produce interfaces."
+ },
+ {
+  "file": "articles",
+  "id": "art-measuring-generated-quality",
+  "field": "bodyAr",
+  "from": "ظهرت هذا العام معايير تحاول تقييم قدرة أدوات التوليد على إنتاج واجهات،",
+  "to": "ظهرت في الآونة الأخيرة معايير تحاول تقييم قدرة أدوات التوليد على إنتاج واجهات،"
  }
 ]
