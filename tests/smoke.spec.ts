@@ -32,7 +32,9 @@ test("prerendered pages carry their content without JavaScript", async ({ browse
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   for (const path of ["/en", "/ar/projects", "/en/blog", "/ar/about"]) {
-    await page.goto(path);
+    // The HTML is what is checked. Waiting for "load" also waited for every
+    // image to be resized on a cold CI runner, which took up to 30 s.
+    await page.goto(path, { waitUntil: "domcontentloaded" });
     await expect(page.locator("h1"), path).toBeVisible();
   }
   await context.close();
