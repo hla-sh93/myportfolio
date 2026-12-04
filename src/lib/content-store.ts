@@ -401,11 +401,11 @@ export type TextCorrection = {
 };
 export type CorrectionOutcome = "applied" | "already" | "changed" | "missing";
 
-/** Only Arabic copy fields can be corrected this way. */
+/** Only copy fields can be corrected this way, never slugs, ids or flags. */
 const CORRECTABLE: Record<TextCorrection["file"], readonly string[]> = {
-  projects: ["titleAr", "descAr", "bodyAr"],
-  articles: ["titleAr", "excerptAr", "bodyAr"],
-  experiences: ["descAr"],
+  projects: ["titleAr", "descAr", "bodyAr", "titleEn", "descEn", "bodyEn"],
+  articles: ["titleAr", "excerptAr", "bodyAr", "titleEn", "excerptEn", "bodyEn"],
+  experiences: ["descAr", "descEn"],
 };
 
 /**
