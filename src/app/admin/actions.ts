@@ -36,7 +36,13 @@ import {
   upsertProject,
 } from "@/lib/content-store";
 import { readMinutes } from "@/lib/content";
-import { syncContentFromBundle, type SyncMode, type SyncReport } from "@/lib/content-sync";
+import {
+  applyBundledCorrections,
+  syncContentFromBundle,
+  type CorrectionsReport,
+  type SyncMode,
+  type SyncReport,
+} from "@/lib/content-sync";
 import {
   articleInputSchema,
   certificateInputSchema,
@@ -143,6 +149,15 @@ export async function syncContentAction(
     console.error("[sync] import failed", e);
     return { error: e instanceof Error ? e.message : "Import failed" };
   }
+}
+
+/** Applies the reviewed wording fixes shipped with this deployment. */
+export async function applyCorrectionsAction(): Promise<ActionResult<{ report: CorrectionsReport }>> {
+  return run("applyCorrections", async () => {
+    const report = await applyBundledCorrections();
+    revalidateAll();
+    return { report };
+  });
 }
 
 /* ── projects ─────────────────────────────────────────────────────────── */

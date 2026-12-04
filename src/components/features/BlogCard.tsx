@@ -88,7 +88,7 @@ export function BlogCard({ article, titleAs: TitleTag = "h3" }: BlogCardProps) {
               <div className="flex items-center gap-4 text-xs font-semibold text-text-tertiary">
                 <span className="flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5" />
-                  {isRtl ? article.readTimeAr : article.readTimeEn} {t("minRead")}
+                  {t("readTime", { count: isRtl ? article.readTimeAr : article.readTimeEn })}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Eye className="h-3.5 w-3.5" />

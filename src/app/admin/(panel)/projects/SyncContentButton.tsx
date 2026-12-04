@@ -1,7 +1,7 @@
 "use client";
 
-import { syncContentAction } from "@/app/admin/actions";
-import type { SyncReport } from "@/lib/content-sync";
+import { applyCorrectionsAction, syncContentAction } from "@/app/admin/actions";
+import type { CorrectionsReport, SyncReport } from "@/lib/content-sync";
 import { RefreshCw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -22,10 +22,12 @@ export function SyncContentButton() {
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<SyncReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fixes, setFixes] = useState<CorrectionsReport | null>(null);
 
   function open() {
     setOverwrite(false);
     setReport(null);
+    setFixes(null);
     setError(null);
     dialog.current?.showModal();
   }
@@ -43,6 +45,25 @@ export function SyncContentButton() {
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Import failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* Sentence-level wording fixes: each applies only where the original
+     sentence is still in place, so nothing edited in the panel is undone. */
+  async function runFixes() {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await applyCorrectionsAction();
+      if (!result.ok) setError(result.error);
+      else {
+        setFixes(result.report);
+        router.refresh();
+      }
+    } catch {
+      setError("The request did not reach the server. Are you still signed in?");
     } finally {
       setBusy(false);
     }
@@ -99,6 +120,37 @@ export function SyncContentButton() {
                 {error}
               </p>
             )}
+
+            <div className="mt-5 rounded-lg border p-3" style={{ borderColor: "var(--panel-border)" }}>
+              <p className="text-sm font-semibold">Wording corrections</p>
+              <p className="mt-1 text-xs leading-relaxed" style={muted}>
+                Reviewed fixes to the Arabic copy, applied sentence by sentence. A sentence you
+                have edited in the panel since is skipped, never overwritten.
+              </p>
+              {fixes ? (
+                <div role="status" className="mt-2 text-xs">
+                  {fixes.applied} applied, {fixes.already} already in place
+                  {fixes.changed + fixes.missing > 0 && `, ${fixes.changed + fixes.missing} skipped`}.
+                  {fixes.skipped.length > 0 && (
+                    <ul className="mt-2 max-h-32 list-disc space-y-1 overflow-auto ps-5" style={muted}>
+                      {fixes.skipped.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="panel-btn panel-btn-ghost mt-2 !py-1.5 text-xs disabled:opacity-60"
+                  onClick={runFixes}
+                  disabled={busy}
+                >
+                  Apply wording corrections
+                </button>
+              )}
+            </div>
+
             <div className="mt-6 flex justify-end gap-3">
               <button
                 type="button"

@@ -58,6 +58,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function BlogTagPage({ params }: { params: Promise<{ locale: string; tag: string }> }) {
   const { locale, tag: param } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "blog" });
   const decodedTag = tagFromParam(param);
   const isRtl = locale === "ar";
 
@@ -74,7 +75,7 @@ export default async function BlogTagPage({ params }: { params: Promise<{ locale
             className="inline-flex items-center gap-2 text-text-tertiary hover:text-accent font-medium mb-8 transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
-            {isRtl ? "العودة للمدونة" : "Back to Blog"}
+            {isRtl ? "العودة إلى المدونة" : "Back to Blog"}
           </Link>
 
           <div className="mb-8 flex items-center gap-3">
@@ -88,7 +89,7 @@ export default async function BlogTagPage({ params }: { params: Promise<{ locale
             <span className="text-accent">.</span>
           </h1>
           <p className="mt-5 text-lg text-text-secondary">
-            {articles.length} {isRtl ? "مقال" : articles.length === 1 ? "article" : "articles"}
+            {t("resultsCount", { count: articles.length })}
           </p>
         </header>
 

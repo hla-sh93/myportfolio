@@ -390,6 +390,67 @@ const toMessage = (m: MessageRow): StoredMessage => ({
   createdAt: iso(m.createdAt),
 });
 
+/* ── text corrections ───────────────────────────────────────────────── */
+
+export type TextCorrection = {
+  file: "projects" | "articles" | "experiences";
+  id: string;
+  field: string;
+  from: string;
+  to: string;
+};
+export type CorrectionOutcome = "applied" | "already" | "changed" | "missing";
+
+/** Only Arabic copy fields can be corrected this way. */
+const CORRECTABLE: Record<TextCorrection["file"], readonly string[]> = {
+  projects: ["titleAr", "descAr", "bodyAr"],
+  articles: ["titleAr", "excerptAr", "bodyAr"],
+  experiences: ["descAr"],
+};
+
+/**
+ * Applies one wording fix to the stored entry, and only if the original
+ * sentence is still there exactly once. A field edited in the panel since
+ * (the sentence is gone) is reported as "changed" and left alone, so a
+ * correction can never undo the owner's own edit. Running it twice is safe:
+ * the second time it finds the new wording and reports "already".
+ */
+export async function applyTextCorrection(c: TextCorrection): Promise<CorrectionOutcome> {
+  if (!CORRECTABLE[c.file]?.includes(c.field)) return "missing";
+  const decide = (current: unknown): { next: string } | CorrectionOutcome => {
+    if (typeof current !== "string") return "missing";
+    // "Already" is checked first: a fix can contain its own original
+    // ("لا يستحق" -> "لا يستحق العناء"), and a second run would apply it again.
+    if (current.includes(c.to)) return "already";
+    const hits = current.split(c.from).length - 1;
+    if (hits === 1) return { next: current.replace(c.from, () => c.to) };
+    return "changed";
+  };
+
+  if (dbConfigured()) {
+    const model = { projects: db.project, articles: db.article, experiences: db.experience }[c.file] as unknown as {
+      findUnique(a: { where: { id: string } }): Promise<Record<string, unknown> | null>;
+      update(a: { where: { id: string }; data: Record<string, string> }): Promise<unknown>;
+    };
+    const row = await model.findUnique({ where: { id: c.id } });
+    if (!row) return "missing";
+    const d = decide(row[c.field]);
+    if (typeof d === "string") return d;
+    await model.update({ where: { id: c.id }, data: { [c.field]: d.next } });
+    return "applied";
+  }
+
+  const seeds = { projects: seedProjects, articles: seedArticles, experiences: seedExperiences } as const;
+  const all = readFileCollection<Record<string, unknown>>(c.file, seeds[c.file] as () => Record<string, unknown>[]);
+  const item = all.find((x) => x.id === c.id);
+  if (!item) return "missing";
+  const d = decide(item[c.field]);
+  if (typeof d === "string") return d;
+  item[c.field] = d.next;
+  writeFileCollection(c.file, all);
+  return "applied";
+}
+
 /**
  * What the database already holds, by id and slug, straight from the
  * database: no cache and no file fallback, so the repo import can tell new

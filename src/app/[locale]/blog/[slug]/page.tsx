@@ -128,7 +128,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             className="inline-flex items-center gap-2 text-text-tertiary hover:text-accent font-medium mb-10 transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-1" />
-            {isRtl ? "العودة للمدونة" : "Back to Blog"}
+            {isRtl ? "العودة إلى المدونة" : "Back to Blog"}
           </Link>
 
           <div className="flex flex-wrap justify-center items-center gap-6 mb-8 text-sm font-medium text-text-secondary">
@@ -138,7 +138,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent" />
-              <span>{isRtl ? article.readTimeAr : article.readTimeEn} {t("minRead")}</span>
+              <span>{t("readTime", { count: isRtl ? article.readTimeAr : article.readTimeEn })}</span>
             </div>
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-accent" />

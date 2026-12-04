@@ -19,7 +19,10 @@
  */
 import "server-only";
 import {
+  applyTextCorrection,
   listDatabaseKeys,
+  type CorrectionOutcome,
+  type TextCorrection,
   upsertArticle,
   upsertProject,
   type StoredArticle,
@@ -27,6 +30,7 @@ import {
 } from "@/lib/content-store";
 import projectsJson from "../../data/projects.json";
 import articlesJson from "../../data/articles.json";
+import correctionsJson from "../../data/text-corrections.json";
 
 export type SyncMode = "missing" | "overwrite";
 
@@ -88,3 +92,28 @@ export async function syncContentFromBundle(mode: SyncMode = "missing"): Promise
 
   return report;
 }
+
+export type CorrectionsReport = Record<CorrectionOutcome, number> & {
+  /** Entries whose sentence was edited in the panel, so they were skipped. */
+  skipped: string[];
+};
+
+/**
+ * Applies the reviewed wording fixes in data/text-corrections.json to the
+ * live entries, sentence by sentence. Unlike the "replace" import it never
+ * overwrites a whole entry: a sentence the owner has changed is skipped.
+ */
+export async function applyBundledCorrections(): Promise<CorrectionsReport> {
+  const report: CorrectionsReport = { applied: 0, already: 0, changed: 0, missing: 0, skipped: [] };
+  for (const c of correctionsJson as TextCorrection[]) {
+    const outcome = await applyTextCorrection(c);
+    report[outcome]++;
+    if (outcome === "changed" || outcome === "missing") {
+      report.skipped.push(`${c.file} ${c.id} ${c.field}: «${c.from.slice(0, 40)}…» (${outcome})`);
+    }
+  }
+  return report;
+}
+
+export const BUNDLED_CORRECTIONS = (correctionsJson as TextCorrection[]).length;
+
