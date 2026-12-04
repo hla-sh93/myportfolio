@@ -25,8 +25,11 @@ export function PageHeader({
   children,
 }: PageHeaderProps) {
   return (
-    <header className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0" aria-hidden>
+    <header className="relative -mt-[var(--navbar-height)] overflow-hidden pt-[var(--navbar-height)]">
+      {/* Starts at the top of the page, behind the transparent navbar: it
+         clips its overflow, and starting below the navbar cut the glow in a
+         straight line along the navbar's edge. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[var(--navbar-height)]" aria-hidden>
         <div className="glow-accent absolute -end-40 -top-40 h-[480px] w-[480px] opacity-60" />
         {backdrop && (
           <span
