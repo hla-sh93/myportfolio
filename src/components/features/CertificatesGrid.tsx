@@ -25,7 +25,7 @@ const LABELS: Record<Cat, { en: string; ar: string }> = {
   all: { en: "All", ar: "الكل" },
   uiux: { en: "UI/UX", ar: "UI/UX" },
   frontend: { en: "Front-End", ar: "فرونت-إند" },
-  marketing: { en: "SEO & Marketing", ar: "سيو وتسويق" },
+  marketing: { en: "SEO & Marketing", ar: "SEO والتسويق" },
   growth: { en: "Professional Growth", ar: "تطوير مهني" },
 };
 

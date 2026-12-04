@@ -246,7 +246,6 @@
     "subtitle": "Blog",
     "description": "Practical lessons from designing interfaces, building for the web, and designing in Arabic. No filler.",
     "readMore": "Keep reading",
-    "minRead": "min read",
     "tags": "Tags",
     "search": "Search articles...",
     "tableOfContents": "Table of Contents",
@@ -257,7 +256,8 @@
     "prevArticle": "Previous article",
     "nextArticle": "Next article",
     "tagDescription": "Every article tagged “{tag}”, by Hla Shindeah.",
-    "related": "Keep reading"
+    "related": "Keep reading",
+    "readTime": "{count} min read"
   },
   "contact": {
     "title": "Contact",
