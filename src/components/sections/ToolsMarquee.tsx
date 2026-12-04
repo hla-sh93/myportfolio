@@ -54,7 +54,11 @@ export function ToolsMarquee() {
 
   return (
     <section aria-label={t("tools")} className="relative py-6 md:py-8">
-      <div className="marquee-mask overflow-hidden">
+      {/* ltr on the clipping box too, not just the track: in an RTL page a
+          w-max track anchors to the right edge, so for half of every loop
+          the words were all off-screen on the left and the strip was empty.
+          The motion still runs the other way in Arabic (see globals.css). */}
+      <div dir="ltr" className="marquee-mask overflow-hidden">
         <div
           dir="ltr"
           className={cn("animate-marquee flex w-max items-center", paused && "marquee-paused")}
