@@ -105,8 +105,9 @@ export type CorrectionsReport = Record<CorrectionOutcome, number> & {
  */
 export async function applyBundledCorrections(): Promise<CorrectionsReport> {
   const report: CorrectionsReport = { applied: 0, already: 0, changed: 0, missing: 0, skipped: [] };
-  for (const c of correctionsJson as TextCorrection[]) {
-    const outcome = await applyTextCorrection(c);
+  const all = correctionsJson as TextCorrection[];
+  for (const [i, c] of all.entries()) {
+    const outcome = await applyTextCorrection(c, all.slice(i + 1));
     report[outcome]++;
     if (outcome === "changed" || outcome === "missing") {
       report.skipped.push(`${c.file} ${c.id} ${c.field}: «${c.from.slice(0, 40)}…» (${outcome})`);
