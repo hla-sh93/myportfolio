@@ -81,13 +81,15 @@ export function projectCard(p: PublicProject, counter?: Counter): ProjectCardDat
     coverImage: p.coverImage,
     blurDataUrl: p.blurDataUrl,
     tools: p.tools,
-    views: counter?.views ?? 0,
+    role: p.role,
+    year: p.year,
+    featured: p.featured,
     likeCount: counter?.likes ?? 0,
     publishedAt: p.publishedAt.toISOString(),
   };
 }
 
-export function articleCard(a: PublicArticle, counter?: Counter): ArticleCardData {
+export function articleCard(a: PublicArticle): ArticleCardData {
   return {
     id: a.id,
     slug: a.slug,
@@ -101,7 +103,6 @@ export function articleCard(a: PublicArticle, counter?: Counter): ArticleCardDat
     readTimeEn: a.readTimeEn,
     readTimeAr: a.readTimeAr,
     publishedAt: a.publishedAt,
-    views: counter?.views ?? 0,
   };
 }
 
@@ -230,16 +231,23 @@ async function countHighlight(source: string): Promise<number | null> {
   }
 }
 
-export async function getHighlights(locale: string) {
-  const ar = locale === "ar";
+/** The stored highlights, with every counted one showing its current count. */
+export async function getCountedStats() {
   const all = await getStoredStats();
   return Promise.all(
     all.map(async (s) => ({
+      ...s,
       value: (s.source ? await countHighlight(s.source) : null) ?? s.value,
-      suffix: s.suffix,
-      label: ar ? s.labelAr : s.labelEn,
     }))
   );
+}
+
+export async function getHighlights(locale: string) {
+  return (await getCountedStats()).map((s) => ({
+    value: s.value,
+    suffix: s.suffix,
+    label: locale === "ar" ? s.labelAr : s.labelEn,
+  }));
 }
 
 export async function getCertificates() {

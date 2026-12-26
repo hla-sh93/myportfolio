@@ -25,7 +25,7 @@ export function PageHeader({
   children,
 }: PageHeaderProps) {
   return (
-    <header className="relative -mt-[var(--navbar-height)] overflow-hidden pt-[var(--navbar-height)]">
+    <header className="brand-room relative -mt-[var(--navbar-height)] overflow-hidden rounded-b-[30px] pt-[var(--navbar-height)]">
       {/* Starts at the top of the page, behind the transparent navbar: it
          clips its overflow, and starting below the navbar cut the glow in a
          straight line along the navbar's edge. */}
@@ -33,7 +33,7 @@ export function PageHeader({
         <div className="glow-accent absolute -end-40 -top-40 h-[480px] w-[480px] opacity-60" />
         {backdrop && (
           <span
-            className="absolute -top-6 end-0 select-none font-display text-[22vw] font-black leading-none text-text-primary opacity-[0.05] md:text-[12rem]"
+            className="absolute -top-6 end-0 select-none font-display text-[22vw] font-black leading-none text-text-primary opacity-[0.08] dark:opacity-[0.05] md:text-[12rem]"
             dir="ltr"
           >
             {backdrop}

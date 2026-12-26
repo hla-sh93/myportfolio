@@ -1,5 +1,6 @@
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
+import { buildCsp } from "./lib/csp";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
@@ -11,18 +12,34 @@ const intl = createMiddleware(routing);
 const SESSION_COOKIE = /^(__Secure-)?authjs\.session-token(\.\d+)?$/;
 
 /**
+ * The admin console runs only the inline scripts this response names. Next
+ * reads the nonce from the request's policy and stamps its own scripts with
+ * it; the layout hands it to the theme script.
+ */
+function withNonce(req: NextRequest) {
+  const nonce = btoa(crypto.randomUUID());
+  const csp = buildCsp({ nonce });
+  const headers = new Headers(req.headers);
+  headers.set("x-nonce", nonce);
+  headers.set("Content-Security-Policy", csp);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set("Content-Security-Policy", csp);
+  return res;
+}
+
+/**
  * /admin is not localized, so it never reaches next-intl. Instead it gets a
  * first, cheap gate: no session cookie, no render. This only checks that a
  * cookie is present; whether it is valid and belongs to an admin is decided
  * by requireAdminPage() in every page, which is the check that counts.
  */
 function guardAdmin(req: NextRequest) {
-  if (req.nextUrl.pathname === "/admin/login") return NextResponse.next();
+  if (req.nextUrl.pathname === "/admin/login") return withNonce(req);
 
   const hasSession = req.cookies
     .getAll()
     .some((cookie) => SESSION_COOKIE.test(cookie.name));
-  if (hasSession) return NextResponse.next();
+  if (hasSession) return withNonce(req);
 
   return NextResponse.redirect(new URL("/admin/login", req.url));
 }

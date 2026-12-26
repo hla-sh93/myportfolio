@@ -1,9 +1,8 @@
 import { LikeButton } from "@/components/features/LikeButton";
-import { LiveViews } from "@/components/features/LiveViews";
 import { CTABanner } from "@/components/sections/CTABanner";
 import { Badge } from "@/components/ui/Badge";
 import { Link } from "@/i18n/navigation";
-import { ArrowLeft, ExternalLink, Eye, Play, Smartphone, Youtube } from "lucide-react";
+import { ArrowLeft, ExternalLink, Play, Smartphone, Youtube } from "lucide-react";
 import type { LinkType } from "@/lib/link-types";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -222,10 +221,6 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 initialCount={stats.likes}
                 className="border-border-strong bg-surface/70 text-text-primary"
               />
-              <span className="flex items-center gap-2 rounded-full border border-border-strong bg-surface/70 px-4 py-2 text-sm font-semibold text-text-primary backdrop-blur-md">
-                <Eye className="h-4 w-4" />
-                <LiveViews type="project" slug={project.slug} initial={stats.views} locale={locale} />
-              </span>
             </div>
           </div>
         </div>

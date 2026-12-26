@@ -1,6 +1,5 @@
 import { ViewTracker } from "@/components/features/ViewTracker";
 import { BlogExplorer } from "@/components/features/BlogExplorer";
-import { getCounters } from "@/lib/counters";
 import { articleCard, getPublicArticles } from "@/lib/content";
 import { CTABanner } from "@/components/sections/CTABanner";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -33,9 +32,8 @@ export default async function BlogPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("blog");
-  const counters = await getCounters("article");
   const articles = (await getPublicArticles()).map((a) =>
-    articleCard(a, counters[a.slug])
+    articleCard(a)
   );
 
   return (
@@ -48,7 +46,7 @@ export default async function BlogPage({
         backdrop="BLOG"
       />
 
-      <div className="mx-auto max-w-6xl px-6 pb-24 lg:px-8 md:pb-32">
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-10 lg:px-8 md:pb-32 md:pt-12">
         <BlogExplorer articles={articles} locale={locale} />
       </div>
 

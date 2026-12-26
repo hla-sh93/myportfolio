@@ -89,34 +89,34 @@ export function EditArticleForm({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className={labelCls}>العنوان (AR)</label>
-            <input dir="rtl" className="panel-field" {...register("titleAr")} />
+            <label htmlFor="f-titleAr" className={labelCls}>العنوان (AR)</label>
+            <input id="f-titleAr" dir="rtl" className="panel-field" {...register("titleAr")} />
             {errors.titleAr && <span className={errCls}>{errors.titleAr.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>Title (EN)</label>
-            <input className="panel-field" {...register("titleEn")} />
+            <label htmlFor="f-titleEn" className={labelCls}>Title (EN)</label>
+            <input id="f-titleEn" className="panel-field" {...register("titleEn")} />
             {errors.titleEn && <span className={errCls}>{errors.titleEn.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>المقتطف (AR)</label>
-            <textarea {...register("excerptAr")} dir="rtl" rows={2} className={textareaCls} />
+            <label htmlFor="f-excerptAr" className={labelCls}>المقتطف (AR)</label>
+            <textarea id="f-excerptAr" {...register("excerptAr")} dir="rtl" rows={2} className={textareaCls} />
             {errors.excerptAr && (
               <span className="text-xs text-red-500">{errors.excerptAr.message}</span>
             )}
           </div>
           <div>
-            <label className={labelCls}>Excerpt (EN)</label>
-            <textarea {...register("excerptEn")} rows={2} className={textareaCls} />
+            <label htmlFor="f-excerptEn" className={labelCls}>Excerpt (EN)</label>
+            <textarea id="f-excerptEn" {...register("excerptEn")} rows={2} className={textareaCls} />
             {errors.excerptEn && (
               <span className="text-xs text-red-500">{errors.excerptEn.message}</span>
             )}
           </div>
           <div>
-            <label className={labelCls}>
+            <label htmlFor="f-bodyAr" className={labelCls}>
               المحتوى (AR — Markdown)
             </label>
-            <textarea
+            <textarea id="f-bodyAr"
               {...register("bodyAr")}
               dir="rtl"
               rows={14}
@@ -124,10 +124,10 @@ export function EditArticleForm({
             />
           </div>
           <div>
-            <label className={labelCls}>
+            <label htmlFor="f-bodyEn" className={labelCls}>
               Content (EN — Markdown)
             </label>
-            <textarea
+            <textarea id="f-bodyEn"
               {...register("bodyEn")}
               rows={14}
               className={`${textareaCls} font-mono text-sm`}
@@ -137,13 +137,13 @@ export function EditArticleForm({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <label className={labelCls}>Slug</label>
-            <input className="panel-field" placeholder="my-article" {...register("slug")} />
+            <label htmlFor="f-slug" className={labelCls}>Slug</label>
+            <input id="f-slug" className="panel-field" placeholder="my-article" {...register("slug")} />
             {errors.slug && <span className={errCls}>{errors.slug.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>Cover Image URL</label>
-            <input className="panel-field" placeholder="/images/placeholder.jpg" {...register("coverImage")} />
+            <label htmlFor="f-coverImage" className={labelCls}>Cover Image URL</label>
+            <input id="f-coverImage" className="panel-field" placeholder="/images/placeholder.jpg" {...register("coverImage")} />
             <div className="mt-2">
               <MediaUpload
                 label="Upload cover"
@@ -156,8 +156,8 @@ export function EditArticleForm({
         </div>
 
         <div>
-          <label className={labelCls}>Tags (comma separated)</label>
-          <input className="panel-field" placeholder="Design, RTL, Next.js" {...register("tags")} />
+          <label htmlFor="f-tags" className={labelCls}>Tags (comma separated)</label>
+          <input id="f-tags" className="panel-field" placeholder="Design, RTL, Next.js" {...register("tags")} />
         </div>
 
         <label className="flex cursor-pointer select-none items-center gap-2.5 border-t border-[var(--panel-border)] pt-4 text-sm font-medium">

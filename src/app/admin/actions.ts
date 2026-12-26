@@ -7,7 +7,7 @@
  */
 import { auth, signOut } from "@/auth";
 import { isAdmin } from "@/lib/admin-guard";
-import { blurForUrl } from "@/lib/blur";
+import { blurForUrl, describeImage } from "@/lib/blur";
 import {
   CONTENT_TAG,
   type MediaItem,
@@ -21,15 +21,15 @@ import {
   deleteExperience as storeDeleteExperience,
   deleteMessage as storeDeleteMessage,
   deleteProject as storeDeleteProject,
-  getStoredArticle,
-  getStoredCertificates,
-  getStoredProject,
-  getStoredProjects,
-  getStoredArticles,
+  getFreshArticle,
+  getFreshCertificates,
+  getFreshProject,
+  isSlugTaken,
   newId,
   normaliseLinks,
   saveStats as storeSaveStats,
   setMessageRead,
+  toggleProjectFlag,
   upsertArticle,
   upsertCertificate,
   upsertExperience,
@@ -139,15 +139,18 @@ export async function signOutAction() {
 export async function syncContentAction(
   mode: SyncMode = "missing"
 ): Promise<{ report: SyncReport } | { error: string }> {
-  await requireAdmin();
   if (mode !== "missing" && mode !== "overwrite") return { error: "Unknown import mode" };
   try {
+    await requireAdmin();
     const report = await syncContentFromBundle(mode);
     revalidateAll();
     return { report };
   } catch (e) {
-    console.error("[sync] import failed", e);
-    return { error: e instanceof Error ? e.message : "Import failed" };
+    return {
+      error: process.env.DATABASE_URL
+        ? describeError("import", e)
+        : "No database is configured (DATABASE_URL is empty)",
+    };
   }
 }
 
@@ -188,10 +191,10 @@ export async function saveProjectAction(raw: ProjectInput) {
   return run("saveProject", async () => {
     const input = parse(projectInputSchema, raw);
     const id = input.id || newId("proj");
-    if ((await getStoredProjects()).some((p) => p.slug === input.slug && p.id !== id)) {
+    if (await isSlugTaken("project", input.slug, id)) {
       throw new Invalid("That slug is already used by another project. Choose a different one.");
     }
-    const existing = input.id ? await getStoredProject(input.id) : null;
+    const existing = input.id ? await getFreshProject(input.id) : null;
 
     const urls = input.mediaUrls
       .split("\n")
@@ -222,7 +225,7 @@ export async function saveProjectAction(raw: ProjectInput) {
         return {
           id: prev?.id ?? freshId(),
           url,
-          type: url.toLowerCase().endsWith(".mp4") ? "VIDEO" : "IMAGE",
+          type: /\.(mp4|webm|mov)$/i.test(url.split("?")[0]) ? "VIDEO" : "IMAGE",
           altEn: `${input.titleEn} — ${i + 1}`,
           altAr: `${input.titleAr} — ${i + 1}`,
           order: i,
@@ -300,9 +303,9 @@ const toggleField = z.enum(["published", "featured"], { error: "Only published a
 export async function toggleProjectAction(id: string, field: "published" | "featured") {
   return run("toggleProject", async () => {
     const key = parse(toggleField, field);
-    const p = await getStoredProject(parse(idSchema, id));
-    if (!p) throw new Invalid("That project no longer exists. Reload the page.");
-    await upsertProject({ ...p, [key]: !p[key], updatedAt: new Date().toISOString() });
+    if (!(await toggleProjectFlag(parse(idSchema, id), key))) {
+      throw new Invalid("That project no longer exists. Reload the page.");
+    }
     revalidateAll();
     return {};
   });
@@ -316,10 +319,10 @@ export async function saveArticleAction(raw: ArticleInput) {
   return run("saveArticle", async () => {
     const input = parse(articleInputSchema, raw);
     const id = input.id || newId("art");
-    if ((await getStoredArticles()).some((a) => a.slug === input.slug && a.id !== id)) {
+    if (await isSlugTaken("article", input.slug, id)) {
       throw new Invalid("That slug is already used by another article. Choose a different one.");
     }
-    const existing = input.id ? await getStoredArticle(input.id) : null;
+    const existing = input.id ? await getFreshArticle(input.id) : null;
     const article: StoredArticle = {
       id,
       slug: input.slug,
@@ -414,19 +417,19 @@ export async function saveCertificateAction(raw: CertificateInput) {
     // 1200×900 with no placeholder, which one edit of a date would have done
     // to all seventeen.
     const existing = input.id
-      ? (await getStoredCertificates()).find((c) => c.id === input.id)
+      ? (await getFreshCertificates()).find((c) => c.id === input.id)
       : undefined;
-    const samePicture = existing !== undefined && existing.url === url;
+    const picture = existing?.url === url ? existing : await describeImage(url);
     const cert: StoredCertificate = {
       id,
       title: input.title.trim(),
       issuer: input.issuer.trim() || null,
       date: input.date.trim() || null,
-        category: input.category,
+      category: input.category,
       url,
-      width: samePicture ? existing.width : 1200,
-      height: samePicture ? existing.height : 900,
-      blurDataUrl: samePicture ? existing.blurDataUrl : await blurForUrl(url),
+      width: picture?.width ?? 1200,
+      height: picture?.height ?? 900,
+      blurDataUrl: picture?.blurDataUrl ?? null,
       order: Number(input.order) || 0,
     };
     await upsertCertificate(cert);

@@ -110,6 +110,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRow[] }) {
         <input
           className="panel-field max-w-xs"
           placeholder="Search title or slug…"
+          aria-label="Search title or slug"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -118,6 +119,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRow[] }) {
         />
         <select
           className="panel-field max-w-[170px]"
+          aria-label="Filter by category"
           value={cat}
           onChange={(e) => {
             setCat(e.target.value);
@@ -133,6 +135,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRow[] }) {
         </select>
         <select
           className="panel-field max-w-[150px]"
+          aria-label="Filter by status"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);

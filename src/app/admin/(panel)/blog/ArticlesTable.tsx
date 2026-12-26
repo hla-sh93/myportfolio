@@ -92,6 +92,7 @@ export function ArticlesTable({ rows }: { rows: ArticleRow[] }) {
         <input
           className="panel-field max-w-xs"
           placeholder="Search title or slug…"
+          aria-label="Search title or slug"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -100,6 +101,7 @@ export function ArticlesTable({ rows }: { rows: ArticleRow[] }) {
         />
         <select
           className="panel-field max-w-[170px]"
+          aria-label="Filter by tag"
           value={tag}
           onChange={(e) => {
             setTag(e.target.value);
@@ -115,6 +117,7 @@ export function ArticlesTable({ rows }: { rows: ArticleRow[] }) {
         </select>
         <select
           className="panel-field max-w-[150px]"
+          aria-label="Filter by status"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);

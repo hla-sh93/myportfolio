@@ -35,5 +35,6 @@ export function LocalTime() {
 
   if (now === null) return null;
 
-  return <span dir="ltr">{formatter.format(new Date(now))}</span>;
+  // The Arabic day mark ("م") follows the time only in its own direction.
+  return <span dir={locale === "ar" ? "rtl" : "ltr"}>{formatter.format(new Date(now))}</span>;
 }

@@ -76,6 +76,9 @@
   },
   "overrides": {
     "zod": "$zod",
-    "cross-spawn": "^7.0.7"
+    "cross-spawn": "^7.0.7",
+    "effect": "^3.22.6",
+    "es-toolkit": "^1.53.1",
+    "mysql2": "^3.25.0"
   }
 }

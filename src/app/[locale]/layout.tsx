@@ -8,12 +8,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import {
-  Poppins,
-  Tajawal,
-  JetBrains_Mono,
-  Space_Grotesk,
-} from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 import { JsonLd, personSchema, websiteSchema } from "@/components/seo/JsonLd";
 import { pageShareImage } from "@/lib/share";
 import { CursorRing } from "@/components/ui/CursorRing";
@@ -21,41 +16,18 @@ import { IntroLoader } from "@/components/ui/IntroLoader";
 import { RouteProgress } from "@/components/ui/RouteProgress";
 import "../globals.css";
 import { SITE_URL } from "@/lib/site-url";
+import { clientMessages } from "@/i18n/client-messages";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 /* ─── Fonts ───
-   None of them is preloaded. A preload is emitted for every face declared
-   here on every page, whichever locale is rendering, so /ar fetched eleven
-   Latin files its text never uses, at the highest priority, ahead of the
-   scripts and images that matter. Without preloads a face is fetched only
-   when text is set in it; with display: swap the text paints at once in the
-   fallback and the LCP does not wait for the font either way. */
-// Latin — display + body
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "900"],
-  variable: "--font-poppins",
-  display: "swap",
-  preload: false,
-});
-
-// Latin display — geometric grotesk with real character (headlines only)
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-  preload: false,
-});
-
-// Arabic — display + body (primary locale)
-const tajawal = Tajawal({
-  subsets: ["arabic"],
-  weight: ["400", "500", "700", "900"],
-  variable: "--font-tajawal",
-  display: "swap",
-  preload: false,
-});
+   Tajawal, Poppins and Space Grotesk are declared in globals.css. Each page
+   preloads only the faces its own first screen is set in, so the text is laid
+   out once instead of moving when the font lands. next/font could not do
+   that: it preloads every declared face on every page, or none. */
+const FIRST_SCREEN_FONTS = {
+  ar: ["/fonts/tajawal-700-arabic.woff2", "/fonts/tajawal-400-arabic.woff2"],
+  en: ["/fonts/space-grotesk-latin.woff2", "/fonts/poppins-400-latin.woff2"],
+};
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -148,11 +120,14 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
-      {/* Each locale carries only its own faces: the RTL rules in globals.css
-          route every Latin variable to Tajawal anyway. */}
+      <head>
+        {FIRST_SCREEN_FONTS[isArabic ? "ar" : "en"].map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="anonymous" />
+        ))}
+      </head>
       <body
         className={`
-          ${isArabic ? tajawal.variable : `${poppins.variable} ${spaceGrotesk.variable}`}
+          
           ${jetbrainsMono.variable}
           antialiased
         `}
@@ -169,7 +144,7 @@ export default async function LocaleLayout({
             Speed Insights is enabled for the project in Vercel, so it is
             rendered only when ENABLE_SPEED_INSIGHTS=1 says so. */}
         {process.env.ENABLE_SPEED_INSIGHTS === "1" && <SpeedInsights />}
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider messages={clientMessages(messages)}>
           <MotionProvider>
           <ThemeProvider>
             <ToastProvider>

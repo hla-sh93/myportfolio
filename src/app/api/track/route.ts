@@ -55,6 +55,12 @@ async function isKnown(type: "project" | "article" | "page", slug: string) {
   return items.some((item) => item.slug === slug);
 }
 
+/** The counters are a nicety: a database that is down is a quiet 503, not a crash. */
+function unavailable(error: unknown) {
+  console.error("[track] store unavailable", error);
+  return NextResponse.json({ error: "Unavailable" }, { status: 503 });
+}
+
 export async function POST(req: NextRequest) {
   let body: unknown;
   try {
@@ -80,22 +86,26 @@ export async function POST(req: NextRequest) {
   );
   if (limited) return limited;
 
-  if (!(await isKnown(type, slug))) {
-    return NextResponse.json({ error: "Unknown content" }, { status: 404 });
-  }
+  try {
+    if (!(await isKnown(type, slug))) {
+      return NextResponse.json({ error: "Unknown content" }, { status: 404 });
+    }
 
-  // Traffic aggregate — views only; likes are engagement, not traffic.
-  if (action === "view") {
-    await recordHit(type, slug, newSession === true);
-  }
+    // Traffic aggregate — views only; likes are engagement, not traffic.
+    if (action === "view") {
+      await recordHit(type, slug, newSession === true);
+    }
 
-  // Plain page views have no counter row to bump.
-  if (type === "page") {
-    return NextResponse.json({ ok: true });
-  }
+    // Plain page views have no counter row to bump.
+    if (type === "page") {
+      return NextResponse.json({ ok: true });
+    }
 
-  const counter = await bump(type, slug, action);
-  return NextResponse.json(counter);
+    const counter = await bump(type, slug, action);
+    return NextResponse.json(counter);
+  } catch (error) {
+    return unavailable(error);
+  }
 }
 
 const readSchema = z.object({
@@ -116,9 +126,13 @@ export async function GET(req: NextRequest) {
   );
   if (limited) return limited;
 
-  if (!(await isKnown(type, slug))) {
-    return NextResponse.json({ error: "Unknown content" }, { status: 404 });
+  try {
+    if (!(await isKnown(type, slug))) {
+      return NextResponse.json({ error: "Unknown content" }, { status: 404 });
+    }
+    const counts = (await getCounters(type))[slug] ?? { views: 0, likes: 0 };
+    return NextResponse.json(counts, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    return unavailable(error);
   }
-  const counts = (await getCounters(type))[slug] ?? { views: 0, likes: 0 };
-  return NextResponse.json(counts, { headers: { "Cache-Control": "no-store" } });
 }

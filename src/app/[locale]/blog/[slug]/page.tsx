@@ -3,10 +3,9 @@ import { TableOfContents } from "@/components/features/TableOfContents";
 import { ViewTracker } from "@/components/features/ViewTracker";
 import { CTABanner } from "@/components/sections/CTABanner";
 import { Link } from "@/i18n/navigation";
-import { getCounters } from "@/lib/counters";
 import { format } from "date-fns";
 import { arSA, enUS } from "date-fns/locale";
-import { ArrowLeft, Calendar, Clock, Eye } from "lucide-react";
+import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getPublicArticle, getPublicArticles, relatedItems } from "@/lib/content";
 import { blogCategoryLabel } from "@/lib/blog-categories";
@@ -22,7 +21,6 @@ import {
   breadcrumbSchema,
 } from "@/components/seo/JsonLd";
 import { siteDay } from "@/lib/format";
-import { LiveViews } from "@/components/features/LiveViews";
 import { RelatedContent } from "@/components/features/RelatedContent";
 
 
@@ -98,9 +96,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       })
     : "";
 
-  const counters = await getCounters("article");
-  const views = counters[article.slug]?.views ?? 0;
-
   // Prev/next within published articles (blog order)
   const allArticles = await getPublicArticles();
   const aIdx = allArticles.findIndex((a) => a.slug === article.slug);
@@ -139,10 +134,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-accent" />
               <span>{t("readTime", { count: isRtl ? article.readTimeAr : article.readTimeEn })}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-accent" />
-              <LiveViews type="article" slug={article.slug} initial={views} locale={locale} />
             </div>
           </div>
 

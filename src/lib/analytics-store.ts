@@ -13,6 +13,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { cache } from "react";
 import { db } from "@/lib/db";
 
 export type TrafficKind = "page" | "project" | "article";
@@ -109,10 +110,11 @@ export async function recordHit(
 
 /* ── reads ────────────────────────────────────────────────────────────── */
 
-export async function getRows(sinceDay?: string): Promise<DailyRow[]> {
+/** Memoised per request: the dashboard's chart and totals share one read. */
+const getRows = cache(async (sinceDay: string): Promise<DailyRow[]> => {
   try {
     const rows = await db.dailyStat.findMany({
-      where: sinceDay ? { day: { gte: sinceDay } } : undefined,
+      where: { day: { gte: sinceDay } },
       orderBy: { day: "asc" },
     });
     if (rows.length > 0) {
@@ -128,15 +130,16 @@ export async function getRows(sinceDay?: string): Promise<DailyRow[]> {
     /* fall through */
   }
   const rows = readFileRows();
-  return sinceDay ? rows.filter((r) => r.day >= sinceDay) : rows;
-}
+  return rows.filter((r) => r.day >= sinceDay);
+});
 
 export type TrafficSeries = { day: string; visits: number; views: number }[];
 
 /** Visits + views per day for the last `days` days, zero-filled. */
 export async function getTrafficSeries(days = 30): Promise<TrafficSeries> {
   const window = lastDays(days);
-  const rows = await getRows(window[0]);
+  // The same span getTrafficTotals asks for, so one query serves both.
+  const rows = await getRows(lastDays(days * 2)[0]);
   const byDay = new Map(window.map((d) => [d, { day: d, visits: 0, views: 0 }]));
   for (const r of rows) {
     const bucket = byDay.get(r.day);
@@ -188,8 +191,13 @@ export async function getTrafficTotals(days = 30): Promise<TrafficTotals> {
 
 /** All-time visit total across every recorded day. */
 export async function getAllTimeVisits(): Promise<number> {
-  const rows = await getRows();
-  return rows.reduce((n, r) => n + r.visits, 0);
+  try {
+    const { _sum } = await db.dailyStat.aggregate({ _sum: { visits: true } });
+    if (_sum.visits !== null) return _sum.visits;
+  } catch {
+    /* fall through */
+  }
+  return readFileRows().reduce((n, r) => n + r.visits, 0);
 }
 
 /** Top slugs of one kind by views, most viewed first. */
@@ -197,9 +205,22 @@ export async function getTopSlugs(
   kind: TrafficKind,
   limit = 5
 ): Promise<{ slug: string; views: number; visits: number }[]> {
-  const rows = await getRows();
+  try {
+    const rows = await db.dailyStat.groupBy({
+      by: ["slug"],
+      where: { kind },
+      _sum: { views: true, visits: true },
+      orderBy: { _sum: { views: "desc" } },
+      take: limit,
+    });
+    if (rows.length > 0) {
+      return rows.map((r) => ({ slug: r.slug, views: r._sum.views ?? 0, visits: r._sum.visits ?? 0 }));
+    }
+  } catch {
+    /* fall through */
+  }
   const totals = new Map<string, { slug: string; views: number; visits: number }>();
-  for (const r of rows) {
+  for (const r of readFileRows()) {
     if (r.kind !== kind) continue;
     const t = totals.get(r.slug) ?? { slug: r.slug, views: 0, visits: 0 };
     t.views += r.views;

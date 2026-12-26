@@ -1,4 +1,4 @@
-import { getStoredStats } from "@/lib/content-store";
+import { getCountedStats } from "@/lib/content";
 import { HighlightsEditor } from "./HighlightsEditor";
 import { requireAdminPage } from "@/lib/admin-guard";
 
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminHighlightsPage() {
   await requireAdminPage();
-  const stats = await getStoredStats();
+  const stats = await getCountedStats();
 
   return (
     <div className="mx-auto max-w-[1100px] space-y-5">
@@ -19,7 +19,8 @@ export default async function AdminHighlightsPage() {
         </p>
       </header>
 
-      <HighlightsEditor initial={stats} />
+      {/* Remounts on a save, so new rows pick up the ids they were given. */}
+      <HighlightsEditor key={JSON.stringify(stats)} initial={stats} />
     </div>
   );
 }

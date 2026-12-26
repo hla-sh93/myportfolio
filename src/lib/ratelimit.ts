@@ -72,11 +72,12 @@ function windowToMs(window: string): number {
 function createMemoryRateLimiter(
   requests: number,
   windowMs: number,
+  warn = true,
 ): { limit: (id: string) => Promise<RateLimitResult> } {
   const hits = new Map<string, number[]>();
   return {
     async limit(id: string): Promise<RateLimitResult> {
-      if (!warnedNoRedis) {
+      if (warn && !warnedNoRedis) {
         warnedNoRedis = true;
         console.warn("[ratelimit] UPSTASH_REDIS_REST_URL/TOKEN not set — using per-instance memory limiter");
       }
@@ -115,19 +116,25 @@ function createRateLimiter(
   const ratelimiter = new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(requests, window),
-    analytics: true,
+    // Off: analytics keeps every caller's IP for months, for a chart nobody
+    // reads. The counters alone expire with their window.
+    analytics: false,
     prefix: "@upstash/ratelimit",
   });
 
+  const local = createMemoryRateLimiter(requests, windowToMs(String(window)), false);
+
   return {
     async limit(id: string): Promise<RateLimitResult> {
-      const result = await ratelimiter.limit(id);
-      return {
-        success: result.success,
-        limit: result.limit,
-        remaining: result.remaining,
-        reset: result.reset,
-      };
+      try {
+        const { success, limit, remaining, reset } = await ratelimiter.limit(id);
+        return { success, limit, remaining, reset };
+      } catch (error) {
+        // The shared store being down used to take the contact form and the
+        // sign-in down with it. Counting here is weaker, not absent.
+        console.error("[ratelimit] Upstash failed, counting in memory", error);
+        return local.limit(id);
+      }
     },
   };
 }
@@ -153,6 +160,9 @@ export const likeRateLimit = createRateLimiter(10, "1 m");
  * Provides a broad ceiling for all other API routes.
  */
 export const apiRateLimit = createRateLimiter(100, "1 m");
+
+/** Admin uploads: 60 a minute, enough for three full galleries at once. */
+export const uploadRateLimit = createRateLimiter(60, "1 m");
 
 /**
  * Admin sign-in, three tiers:

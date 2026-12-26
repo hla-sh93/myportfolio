@@ -64,7 +64,7 @@ export default async function ContactPage({
         backdrop="HELLO"
       />
 
-      <div className="mx-auto max-w-6xl px-6 pb-24 lg:px-8 md:pb-32">
+      <div className="mx-auto max-w-6xl px-6 pb-24 pt-12 lg:px-8 md:pb-32 md:pt-16">
         <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12">
           {/* Contact channels — editorial index rows */}
           <div className="lg:col-span-4">

@@ -52,6 +52,19 @@ export default async function ProjectsPage({
 
       <div className="mx-auto max-w-6xl px-6 pb-24 lg:px-8 md:pb-32">
         <ProjectGrid projects={projectsWithStats} initialCategory="ALL" />
+        {/* The grid opens on six and adds the rest on demand, which needs
+            JavaScript. Without it, every project still has a link here. */}
+        <noscript>
+          <ul className="mt-10 grid gap-3 sm:grid-cols-2">
+            {projectsWithStats.map((p) => (
+              <li key={p.id}>
+                <a href={`/${locale}/projects/detail/${p.slug}`} className="font-medium text-accent">
+                  {locale === "ar" ? p.titleAr : p.titleEn}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </noscript>
       </div>
 
       <CTABanner />

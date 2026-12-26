@@ -1,6 +1,7 @@
 "use client";
 
 import { compressImage, formatBytes } from "@/lib/compress-image";
+import { uploadFile } from "@/lib/upload-client";
 import { Check, ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -66,15 +67,7 @@ export function MediaUpload({
           )}…`
         );
 
-        const body = new FormData();
-        body.append("file", prepared.file);
-
-        const res = await fetch("/api/upload", { method: "POST", body });
-        const json = await res.json();
-
-        if (!res.ok) {
-          throw new Error(json.error ?? "Upload failed");
-        }
+        const json = await uploadFile(prepared.file);
 
         done.push({
           url: json.url,
@@ -90,11 +83,12 @@ export function MediaUpload({
         });
       }
 
-      setResults(done);
-      onUploaded(done.map((d) => d.url));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Upload failed");
     } finally {
+      // What did arrive is kept when a later file in the batch fails.
+      setResults(done);
+      if (done.length > 0) onUploaded(done.map((d) => d.url));
       setBusy(false);
       setProgress("");
       if (inputRef.current) inputRef.current.value = "";
@@ -115,6 +109,14 @@ export function MediaUpload({
           handleFiles(e.dataTransfer.files);
         }}
         onClick={() => !busy && inputRef.current?.click()}
+        role="button"
+        tabIndex={0}
+        aria-busy={busy}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          if (!busy) inputRef.current?.click();
+        }}
         className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors"
         style={{
           borderColor: dragging ? "var(--accent)" : "var(--panel-border)",
@@ -155,6 +157,7 @@ export function MediaUpload({
 
       {error && (
         <p
+          role="alert"
           className="flex items-start gap-2 rounded-lg px-3 py-2 text-xs"
           style={{ background: "rgba(234,84,85,.1)", color: "#ea5455" }}
         >

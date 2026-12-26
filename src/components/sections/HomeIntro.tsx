@@ -2,6 +2,7 @@
 
 import { Counter } from "@/components/ui/Counter";
 import { Link } from "@/i18n/navigation";
+import { START_PROJECT_HREF } from "@/lib/start-project";
 import { ArrowDownRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -39,20 +40,16 @@ export function HomeIntro({ stats }: HomeIntroProps) {
             {t("hero.cta")}
             <ArrowDownRight size={16} className="rtl:-scale-x-100" aria-hidden />
           </Link>
-          <Link href="/contact" className="btn-pill btn-pill-ghost">
+          <Link href={START_PROJECT_HREF} className="btn-pill btn-pill-ghost">
             {t("common.startProject")}
           </Link>
         </div>
       </div>
 
       {/* Facts — Drake's giant accent numerals */}
-      <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-12 md:mt-20 xl:grid-cols-4">
-        {stats.map((stat, index) => (
-          <div
-            key={stat.label}
-            className="rise-in"
-            style={{ animationDelay: `${0.15 + index * 0.08}s` }}
-          >
+      <div className="brand-room mt-12 grid grid-cols-2 gap-x-8 gap-y-10 rounded-[30px] px-7 py-9 md:mt-14 md:px-10 md:py-11 xl:grid-cols-4 dark:px-0 dark:py-0 dark:md:px-0 dark:md:py-0">
+        {stats.map((stat) => (
+          <div key={stat.label}>
             <span className="block font-display text-4xl font-bold leading-none text-accent md:text-5xl">
               <Counter value={stat.value} suffix={stat.suffix} />
             </span>

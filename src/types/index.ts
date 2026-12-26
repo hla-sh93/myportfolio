@@ -32,7 +32,10 @@ export type ProjectCardData = Pick<
   | "coverImage"
   | "blurDataUrl"
   | "tools"
-> & { views: number; likeCount: number; /** ISO, for sorting by newest */ publishedAt: string };
+  | "role"
+  | "year"
+  | "featured"
+> & { likeCount: number; /** ISO, for sorting by newest */ publishedAt: string };
 
 export type ArticleCardData = Pick<
   Article,
@@ -46,7 +49,7 @@ export type ArticleCardData = Pick<
   | "tags"
   | "readTime"
   | "publishedAt"
-> & { views: number; readTimeEn: number; readTimeAr: number };
+> & { readTimeEn: number; readTimeAr: number };
 
 export type ContactMessageWithStatus = ContactMessage;
 

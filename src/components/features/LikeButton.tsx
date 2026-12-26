@@ -46,7 +46,9 @@ export function LikeButton({
   const [choice, setLiked] = useState<boolean | null>(null);
   const liked = choice ?? remembered;
   // The prerendered number until the live one arrives; a click overrides both.
-  const live = useLiveCounts(type, slug);
+  // The overlay shows no number, so it does not ask for one: a grid of cards
+  // used to send one request per card on every visit.
+  const live = useLiveCounts(type, slug, variant === "pill");
   const [clicked, setCount] = useState<number | null>(null);
   const count = clicked ?? live?.likes ?? initialCount;
   const [loading, setLoading] = useState(false);

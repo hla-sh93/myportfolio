@@ -10,11 +10,19 @@ import { after, NextResponse } from "next/server";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    // Only JSON, which another site cannot send without asking first (CORS);
+    // a plain form or text body could be posted from any page.
+    if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+      return NextResponse.json({ error: "Expected JSON" }, { status: 415 });
+    }
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
 
     // 1. Honeypot — a filled hidden field is a bot. Answer as if it worked so
     //    it learns nothing.
-    if (body?.website) {
+    if (body.website) {
       return NextResponse.json({ success: true, message: "Message received" }, { status: 200 });
     }
 
@@ -48,6 +56,7 @@ export async function POST(req: Request) {
           secret: process.env.RECAPTCHA_SECRET_KEY,
           response: token,
         }),
+        signal: AbortSignal.timeout(8000),
       });
       const verdict = (await res.json()) as { success?: boolean; score?: number };
       if (!verdict.success || (verdict.score ?? 0) < 0.5) {

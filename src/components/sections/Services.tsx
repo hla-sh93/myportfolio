@@ -74,7 +74,7 @@ export function Services({ counts }: ServicesProps) {
             >
               <Link
                 href={service.href}
-                className="group relative block rounded-[20px] border border-border-strong p-8 transition-colors duration-300 hover:border-accent md:p-11"
+                className="group relative block rounded-[20px] border border-border-strong bg-card p-8 transition-colors duration-300 hover:border-accent md:p-11"
               >
                 <Icon
                   size={30}

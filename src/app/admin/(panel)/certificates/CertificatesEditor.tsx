@@ -95,11 +95,13 @@ export function CertificatesEditor({ initial }: { initial: StoredCertificate[] }
         <input
           className="panel-field max-w-xs"
           placeholder="Search title or issuer…"
+          aria-label="Search title or issuer"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <select
           className="panel-field max-w-[190px]"
+          aria-label="Filter by category"
           value={cat}
           onChange={(e) => setCat(e.target.value)}
         >

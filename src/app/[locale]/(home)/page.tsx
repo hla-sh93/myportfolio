@@ -18,6 +18,9 @@ import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
 import { LatestBlog } from "@/components/sections/LatestBlog";
 import { CTABanner } from "@/components/sections/CTABanner";
 
+/** The piece shown in the identity card, on the first screen. */
+const PANEL_PROJECT = "border-ports-app";
+
 export default async function Home({
   params,
 }: {
@@ -25,19 +28,22 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [projCounters, artCounters] = await Promise.all([
-    getCounters("project"),
-    getCounters("article"),
-  ]);
+  const projCounters = await getCounters("project");
   const featured = (await getFeaturedProjects()).map((p) =>
     projectCard(p, projCounters[p.slug])
   );
   const articles = (await getPublicArticles())
     .slice(0, 3)
-    .map((a) => articleCard(a, artCounters[a.slug]));
+    .map((a) => articleCard(a));
   const stats = await getHighlights(locale);
+  const allProjects = await getPublicProjects();
+  // Beside the headline, and not one of the pieces featured right below it.
+  const panel =
+    allProjects.find((p) => p.slug === PANEL_PROJECT) ??
+    allProjects.find((p) => p.category === "UIUX" && !p.featured);
+  const panelProject = panel && projectCard(panel);
 
-  const categoryCounts = (await getPublicProjects()).reduce<Record<string, number>>(
+  const categoryCounts = allProjects.reduce<Record<string, number>>(
     (acc, p) => {
       acc[p.category] = (acc[p.category] ?? 0) + 1;
       return acc;
@@ -69,7 +75,7 @@ export default async function Home({
           </div>
 
           <div className="no-scrollbar mx-auto mb-4 w-full max-w-md xl:sticky xl:top-[calc(var(--navbar-height)+16px)] xl:col-start-1 xl:row-span-3 xl:row-start-1 xl:mb-0 xl:max-h-[calc(100vh-var(--navbar-height)-32px)] xl:max-w-none xl:overflow-y-auto">
-            <ProfileCard />
+            <ProfileCard project={panelProject} />
           </div>
 
           <div className="min-w-0 xl:col-start-2 xl:row-start-3">

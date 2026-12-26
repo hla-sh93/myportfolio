@@ -54,12 +54,12 @@ export default async function AboutPage({
       {/* Starts at the top of the page, behind the transparent navbar: it
           clips its overflow, and starting below the navbar cut the glow in a
           straight line along the navbar's edge. */}
-      <header className="relative -mt-[var(--navbar-height)] overflow-hidden pt-[var(--navbar-height)]">
+      <header className="brand-room rounded-b-[30px] relative -mt-[var(--navbar-height)] overflow-hidden pt-[var(--navbar-height)]">
         <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[var(--navbar-height)]" aria-hidden>
           <div className="glow-accent absolute -end-40 -top-40 h-[480px] w-[480px] opacity-70" />
           <div className="glow-accent absolute bottom-0 -start-40 h-[420px] w-[420px] opacity-50" />
           <span
-            className="absolute -top-8 end-0 select-none font-display text-[22vw] font-black leading-none text-text-primary opacity-[0.05] md:text-[12rem]"
+            className="absolute -top-8 end-0 select-none font-display text-[22vw] font-black leading-none text-text-primary opacity-[0.08] dark:opacity-[0.05] md:text-[12rem]"
             dir="ltr"
           >
             {locale === "ar" ? "حلا" : "HLA"}

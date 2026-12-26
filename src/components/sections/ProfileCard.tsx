@@ -1,6 +1,8 @@
 import { Link } from "@/i18n/navigation";
+import type { ProjectCardData } from "@/types";
 import { Dribbble, Linkedin, Mail, MapPin } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 
 const socials = [
   {
@@ -17,13 +19,13 @@ const socials = [
 ] as const;
 
 /* Drake-style identity card: the fixed left panel that anchors the home page.
-   No photo asset exists — the identity panel is typographic (wordmark on the
-   blueprint grid), which also matches the brand-cover language. */
-export function ProfileCard() {
+   The panel shows a finished piece: it used to repeat the wordmark, so the
+   first screen asked for a project before showing one. The call to action is
+   in the navbar and the hero beside this card, and is not repeated here. */
+export function ProfileCard({ project }: { project?: ProjectCardData }) {
   const t = useTranslations();
   const locale = useLocale();
-  const isAr = locale === "ar";
-  const year = new Date().getFullYear();
+  const title = project && (locale === "ar" ? project.titleAr : project.titleEn);
 
   return (
     <aside className="card-line card-line-static relative p-5 md:p-7 xl:p-6 2xl:p-8">
@@ -31,23 +33,25 @@ export function ProfileCard() {
           below already carry the name, and a fourth repeat in one viewport
           reads as a stutter. */}
 
-      {/* Identity panel — typographic portrait window */}
-      <div className="relative mb-5 overflow-hidden rounded-[22px] border border-border bg-surface xl:mb-5 2xl:mb-7">
-        <div className="bg-grid absolute inset-0 opacity-60" aria-hidden />
-        <div
-          className="glow-accent absolute -top-16 start-1/2 h-56 w-[130%] -translate-x-1/2 rtl:translate-x-1/2"
-          aria-hidden
-        />
-        <div className="relative flex h-32 flex-col items-center justify-center gap-2 md:h-40 xl:h-[clamp(150px,24vh,260px)] xl:gap-3">
-          <span className="font-display text-[3rem] font-black leading-none text-text-primary md:text-[4rem] xl:text-[clamp(3rem,7vh,5.5rem)]">
-            {isAr ? "حلا" : "Hla"}
-            <span className="text-accent">.</span>
+      {project && (
+        <Link
+          href={`/projects/detail/${project.slug}`}
+          className="group relative mb-5 block aspect-[4/3] w-full overflow-hidden rounded-[22px] border border-border bg-surface xl:aspect-auto xl:h-[clamp(190px,34vh,320px)] 2xl:mb-7"
+        >
+          <Image
+            src={project.coverImage}
+            alt={title ?? ""}
+            fill
+            className="object-cover"
+            sizes="(max-width: 480px) 100vw, 420px"
+            placeholder={project.blurDataUrl ? "blur" : "empty"}
+            blurDataURL={project.blurDataUrl || undefined}
+          />
+          <span className="absolute bottom-4 start-4 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
+            {title}
           </span>
-          <span className="rounded-full border border-border-strong bg-surface-acrylic px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-text-secondary">
-            {t("hero.available")}
-          </span>
-        </div>
-      </div>
+        </Link>
+      )}
 
       {/* Name + contact. A <p>, not an <h1> — the hero heading beside it is
           the page's only H1, and two of them confuses search engines. */}
@@ -55,9 +59,7 @@ export function ProfileCard() {
         <p className="mb-1 font-display text-2xl font-bold text-text-primary">
           {t("hero.name")}
         </p>
-        <p className="mb-3 text-xs font-medium leading-relaxed text-text-secondary">
-          {t("hero.title")}
-        </p>
+        <p className="mb-3 text-sm font-medium text-accent">{t("hero.available")}</p>
         <a
           href="mailto:hla.shindeah@gmail.com"
           dir="ltr"
@@ -72,7 +74,7 @@ export function ProfileCard() {
       </div>
 
       {/* Socials */}
-      <ul className="mb-5 flex items-center justify-center gap-2.5 xl:mb-5 2xl:mb-7">
+      <ul className="flex items-center justify-center gap-2.5">
         {socials.map(({ icon: Icon, href, label }) => (
           <li key={label}>
             <a
@@ -87,16 +89,6 @@ export function ProfileCard() {
           </li>
         ))}
       </ul>
-
-      {/* CTA */}
-      <Link href="/contact" className="btn-pill w-full">
-        <Mail size={16} aria-hidden />
-        {t("common.startProject")}
-      </Link>
-
-      <p className="mt-5 text-center text-xs text-text-tertiary xl:mt-4">
-        &copy; {year}
-      </p>
     </aside>
   );
 }

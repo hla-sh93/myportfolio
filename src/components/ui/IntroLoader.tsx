@@ -26,11 +26,11 @@ import { getLocale } from "next-intl/server";
  */
 
 /** Floor: the curtain is never on screen for less than this (ms). */
-const MIN_MS = 780;
+const MIN_MS = 450;
 /** Ceiling: lift it no matter what the document is doing (ms). */
-const MAX_MS = 2000;
+const MAX_MS = 1000;
 /** Must match the `intro-wipe` animation duration in globals.css (ms). */
-const EXIT_MS = 640;
+const EXIT_MS = 480;
 
 /**
  * Static markup — every value below is a literal chosen by locale, so no
@@ -87,7 +87,7 @@ const script = `(function(){
   setTimeout(function(){ready=true},${MAX_MS});
   /* requestAnimationFrame is suspended while the tab is in the background, so
      the loop above can stall indefinitely — this timer always runs. */
-  setTimeout(finish,${MAX_MS + 1200});
+  setTimeout(finish,${MAX_MS + 500});
   requestAnimationFrame(tick);
 })();`;
 

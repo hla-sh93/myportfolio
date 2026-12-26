@@ -6,6 +6,7 @@ import {
   getTrafficTotals,
 } from "@/lib/analytics-store";
 import {
+  getMessageCounts,
   getStoredArticles,
   getStoredMessages,
   getStoredProjects,
@@ -21,6 +22,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import { subjectLabel } from "@/lib/format";
 import Link from "next/link";
 import { requireAdminPage } from "@/lib/admin-guard";
 
@@ -129,7 +131,8 @@ export default async function AdminOverviewPage() {
   const [
     projects,
     articles,
-    messages,
+    latestMessages,
+    messageCounts,
     projCounters,
     artCounters,
     series,
@@ -140,7 +143,8 @@ export default async function AdminOverviewPage() {
   ] = await Promise.all([
     getStoredProjects(),
     getStoredArticles(),
-    getStoredMessages(),
+    getStoredMessages(3),
+    getMessageCounts(),
     getCounters("project"),
     getCounters("article"),
     getTrafficSeries(30),
@@ -153,7 +157,7 @@ export default async function AdminOverviewPage() {
   const totalLikes = Object.values(projCounters).reduce((s, c) => s + c.likes, 0);
   const projectViews = Object.values(projCounters).reduce((s, c) => s + c.views, 0);
   const articleViews = Object.values(artCounters).reduce((s, c) => s + c.views, 0);
-  const unread = messages.filter((m) => !m.read).length;
+  const { total: messageTotal, unread } = messageCounts;
 
   // Daily rows only exist from the day tracking went live, so fall back to the
   // cumulative counters — otherwise these tables read empty despite real views.
@@ -234,7 +238,7 @@ export default async function AdminOverviewPage() {
         />
         <StatCard
           label="Messages"
-          value={messages.length}
+          value={messageTotal}
           hint={unread ? `${unread} unread` : "inbox clear"}
           icon={Inbox}
           tint="#ff9f43"
@@ -328,11 +332,11 @@ export default async function AdminOverviewPage() {
         title="Latest messages"
         action={{ href: "/admin/messages", label: "Inbox" }}
       >
-        {messages.length === 0 ? (
+        {latestMessages.length === 0 ? (
           <EmptyRow>No messages yet.</EmptyRow>
         ) : (
           <ul>
-            {messages.slice(0, 3).map((m) => (
+            {latestMessages.map((m) => (
               <li
                 key={m.id}
                 className="flex items-center gap-3 border-b px-5 py-3.5 last:border-b-0"
@@ -352,7 +356,7 @@ export default async function AdminOverviewPage() {
                       style={{ color: "var(--panel-muted)" }}
                     >
                       {" · "}
-                      {m.subject}
+                      {subjectLabel(m.subject)}
                     </span>
                   </p>
                   <p

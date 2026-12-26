@@ -170,30 +170,30 @@ export function EditProjectForm({
         {/* Titles — AR first, side by side (bilingual editing rule) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className={labelCls}>العنوان (AR)</label>
-            <input dir="rtl" className="panel-field" {...register("titleAr")} />
+            <label htmlFor="f-titleAr" className={labelCls}>العنوان (AR)</label>
+            <input id="f-titleAr" dir="rtl" className="panel-field" {...register("titleAr")} />
             {errors.titleAr && <span className={errCls}>{errors.titleAr.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>Title (EN)</label>
-            <input className="panel-field" {...register("titleEn")} />
+            <label htmlFor="f-titleEn" className={labelCls}>Title (EN)</label>
+            <input id="f-titleEn" className="panel-field" {...register("titleEn")} />
             {errors.titleEn && <span className={errCls}>{errors.titleEn.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>الوصف (AR)</label>
-            <textarea {...register("descAr")} dir="rtl" rows={5} className={textareaCls} />
+            <label htmlFor="f-descAr" className={labelCls}>الوصف (AR)</label>
+            <textarea id="f-descAr" {...register("descAr")} dir="rtl" rows={5} className={textareaCls} />
             {errors.descAr && <span className="text-xs text-red-500">{errors.descAr.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>Description (EN)</label>
-            <textarea {...register("descEn")} rows={5} className={textareaCls} />
+            <label htmlFor="f-descEn" className={labelCls}>Description (EN)</label>
+            <textarea id="f-descEn" {...register("descEn")} rows={5} className={textareaCls} />
             {errors.descEn && <span className="text-xs text-red-500">{errors.descEn.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>
+            <label htmlFor="f-bodyAr" className={labelCls}>
               تفاصيل العمل (AR) — Markdown
             </label>
-            <textarea {...register("bodyAr")} dir="rtl" rows={14} className={textareaCls} />
+            <textarea id="f-bodyAr" {...register("bodyAr")} dir="rtl" rows={14} className={textareaCls} />
             <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--panel-muted)]">
               <span>‏## عنوان، و- نقطة، و**عريض**. القسم يختفي إذا تُرك فارغًا.</span>
               {!watch("bodyAr")?.trim() && (
@@ -208,8 +208,8 @@ export function EditProjectForm({
             </span>
           </div>
           <div>
-            <label className={labelCls}>Case study (EN) — Markdown</label>
-            <textarea {...register("bodyEn")} rows={14} className={textareaCls} />
+            <label htmlFor="f-bodyEn" className={labelCls}>Case study (EN) — Markdown</label>
+            <textarea id="f-bodyEn" {...register("bodyEn")} rows={14} className={textareaCls} />
             <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--panel-muted)]">
               <span>## heading, - bullet, **bold**. The section is hidden when empty.</span>
               {!watch("bodyEn")?.trim() && (
@@ -227,13 +227,13 @@ export function EditProjectForm({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
-            <label className={labelCls}>Slug</label>
-            <input className="panel-field" placeholder="my-project" {...register("slug")} />
+            <label htmlFor="f-slug" className={labelCls}>Slug</label>
+            <input id="f-slug" className="panel-field" placeholder="my-project" {...register("slug")} />
             {errors.slug && <span className={errCls}>{errors.slug.message}</span>}
           </div>
           <div>
-            <label className={labelCls}>Category</label>
-            <select
+            <label htmlFor="f-category" className={labelCls}>Category</label>
+            <select id="f-category"
               {...register("category")}
               className="panel-field"
             >
@@ -244,20 +244,20 @@ export function EditProjectForm({
             </select>
           </div>
           <div>
-            <label className={labelCls}>Year</label>
-            <input inputMode="numeric" className="panel-field" placeholder="2026" {...register("year")} />
+            <label htmlFor="f-year" className={labelCls}>Year</label>
+            <input id="f-year" inputMode="numeric" className="panel-field" placeholder="2026" {...register("year")} />
           </div>
           <div>
-            <label className={labelCls}>Client</label>
-            <input className="panel-field" placeholder="Client name (optional)" {...register("client")} />
+            <label htmlFor="f-client" className={labelCls}>Client</label>
+            <input id="f-client" className="panel-field" placeholder="Client name (optional)" {...register("client")} />
           </div>
           <div>
-            <label className={labelCls}>Role</label>
-            <input className="panel-field" placeholder="UI/UX Designer" {...register("role")} />
+            <label htmlFor="f-role" className={labelCls}>Role</label>
+            <input id="f-role" className="panel-field" placeholder="UI/UX Designer" {...register("role")} />
           </div>
           <div>
-            <label className={labelCls}>Tools (comma separated)</label>
-            <input className="panel-field" placeholder="Figma, Photoshop" {...register("tools")} />
+            <label htmlFor="f-tools" className={labelCls}>Tools (comma separated)</label>
+            <input id="f-tools" className="panel-field" placeholder="Figma, Photoshop" {...register("tools")} />
           </div>
         </div>
 
@@ -274,8 +274,8 @@ export function EditProjectForm({
         </div>
 
         <div>
-          <label className={labelCls}>Tags (comma separated)</label>
-          <input className="panel-field" placeholder="Web Design, RTL, Corporate" {...register("tags")} />
+          <label htmlFor="f-tags" className={labelCls}>Tags (comma separated)</label>
+          <input id="f-tags" className="panel-field" placeholder="Web Design, RTL, Corporate" {...register("tags")} />
         </div>
 
         <div>
@@ -323,8 +323,8 @@ export function EditProjectForm({
               className={`${textareaCls} mt-2 font-mono text-sm`}
               placeholder={"/images/projects/my-project/mockup-1.webp\n/images/projects/my-project/mockup-2.webp\n/videos/my-project/clip-1.mp4"}
             />
-            <label className={`${labelCls} mt-3`}>Cover URL</label>
-            <input
+            <label htmlFor="f-coverImage" className={`${labelCls} mt-3`}>Cover URL</label>
+            <input id="f-coverImage"
               className="panel-field font-mono text-sm"
               dir="ltr"
               {...register("coverImage")}

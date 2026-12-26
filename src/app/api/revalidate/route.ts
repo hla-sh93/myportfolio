@@ -1,6 +1,13 @@
 import { CONTENT_TAG } from "@/lib/content-store";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+
+/** Compares in constant time, so the answer's timing says nothing about the token. */
+function sameSecret(a: string, b: string) {
+  const hash = (s: string) => createHash("sha256").update(s).digest();
+  return timingSafeEqual(hash(a), hash(b));
+}
 
 /**
  * Drops the cached content reads.
@@ -29,7 +36,7 @@ export async function POST(req: Request) {
   }
 
   const given = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!given || given !== secret) {
+  if (!given || !sameSecret(given, secret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

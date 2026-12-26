@@ -6,8 +6,11 @@ import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
 import { buildContactSchema, ContactSubject, type ContactFormData } from "@/lib/validations";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "@/i18n/navigation";
+import { PROJECT_SUBJECT, SUBJECT_PARAM } from "@/lib/start-project";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 // The reCAPTCHA token is produced during submit, so the client-side resolver
@@ -24,6 +27,19 @@ declare global {
   interface Window {
     grecaptcha?: Grecaptcha;
   }
+}
+
+/**
+ * Runs `onProject` when the address says the visitor came from a "start a
+ * project" button. On its own, inside Suspense, because reading the query
+ * takes the subtree out of the prerendered page and the form must stay in it.
+ */
+function SubjectFromUrl({ onProject }: { onProject: () => void }) {
+  const fromProject = useSearchParams().get(SUBJECT_PARAM) === PROJECT_SUBJECT;
+  useEffect(() => {
+    if (fromProject) onProject();
+  }, [fromProject, onProject]);
+  return null;
 }
 
 export function ContactForm() {
@@ -64,6 +80,7 @@ export function ContactForm() {
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactFormSchema),
@@ -75,6 +92,8 @@ export function ContactForm() {
       website: "", // Honeypot
     },
   });
+
+  const openOnProject = useCallback(() => setValue("subject", ContactSubject.PROJECT_INQUIRY), [setValue]);
 
   // Load reCAPTCHA script
   useEffect(() => {
@@ -169,6 +188,10 @@ export function ContactForm() {
       noValidate
       className="space-y-6"
     >
+      <Suspense fallback={null}>
+        <SubjectFromUrl onProject={openOnProject} />
+      </Suspense>
+
       {sent && (
         <div
           role="status"
@@ -269,18 +292,31 @@ export function ContactForm() {
         {t("submit")}
       </Button>
 
+      <p className="text-xs leading-relaxed text-text-tertiary">
+        {t.rich("privacyNote", {
+          link: (chunks) => (
+            <Link href="/privacy" className="font-semibold underline underline-offset-4 hover:text-text-primary">
+              {chunks}
+            </Link>
+          ),
+        })}
+      </p>
+
       {/* Google's required notice, and only when it is true. */}
       {siteKey && (
       <p className="text-xs text-center sm:text-start text-text-tertiary mt-4">
-        This site is protected by reCAPTCHA and the Google{" "}
-        <a href="https://policies.google.com/privacy" className="underline hover:text-text-secondary" target="_blank" rel="noreferrer">
-          Privacy Policy
-        </a>{" "}
-        and{" "}
-        <a href="https://policies.google.com/terms" className="underline hover:text-text-secondary" target="_blank" rel="noreferrer">
-          Terms of Service
-        </a>{" "}
-        apply.
+        {t.rich("recaptchaNotice", {
+          privacy: (chunks) => (
+            <a href="https://policies.google.com/privacy" className="underline hover:text-text-secondary" target="_blank" rel="noreferrer">
+              {chunks}
+            </a>
+          ),
+          terms: (chunks) => (
+            <a href="https://policies.google.com/terms" className="underline hover:text-text-secondary" target="_blank" rel="noreferrer">
+              {chunks}
+            </a>
+          ),
+        })}
       </p>
       )}
     </form>

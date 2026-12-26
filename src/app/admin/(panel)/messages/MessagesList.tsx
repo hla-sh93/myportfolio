@@ -11,6 +11,7 @@ import {
   Reply,
   Trash2,
 } from "lucide-react";
+import { subjectLabel } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
@@ -59,11 +60,13 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
         <input
           className="panel-field max-w-xs"
           placeholder="Search name, email or text…"
+          aria-label="Search name, email or text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <select
           className="panel-field max-w-[150px]"
+          aria-label="Filter by read state"
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         >
@@ -96,8 +99,10 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                   className="border-b last:border-b-0"
                   style={{ borderColor: "var(--panel-border)" }}
                 >
-                  <div
-                    className="flex cursor-pointer items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[var(--panel-hover)]"
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    className="flex w-full cursor-pointer items-center text-start gap-3 px-5 py-3.5 transition-colors hover:bg-[var(--panel-hover)]"
                     onClick={() => toggleOpen(m)}
                   >
                     <span
@@ -111,9 +116,9 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                       {m.read ? <MailOpen size={15} /> : <Mail size={15} />}
                     </span>
 
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className={`truncate text-sm ${m.read ? "font-medium" : "font-bold"}`}
+                    <span className="block min-w-0 flex-1">
+                      <span
+                        className={`block truncate text-sm ${m.read ? "font-medium" : "font-bold"}`}
                       >
                         {m.name}
                         <span
@@ -122,16 +127,16 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                         >
                           {m.email}
                         </span>
-                      </p>
-                      <p
-                        className="truncate text-xs"
+                      </span>
+                      <span
+                        className="block truncate text-xs"
                         style={{ color: "var(--panel-muted)" }}
                       >
-                        <span className="font-medium">{m.subject}</span>
+                        <span className="font-medium">{subjectLabel(m.subject)}</span>
                         {" — "}
                         {m.message}
-                      </p>
-                    </div>
+                      </span>
+                    </span>
 
                     <time
                       className="shrink-0 text-xs tabular-nums"
@@ -149,10 +154,10 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                     ) : (
                       <ChevronDown size={15} style={{ color: "var(--panel-faint)" }} />
                     )}
-                  </div>
+                  </button>
 
                   {open && (
-                    <div className="space-y-3 px-5 pb-4 ps-[4.25rem]">
+                    <div className="space-y-3 px-5 pb-4 pt-1.5 ps-[4.25rem]">
                       <p
                         className="whitespace-pre-wrap rounded-lg p-4 text-sm"
                         style={{ background: "var(--panel-hover)" }}
@@ -162,7 +167,7 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                       <div className="flex flex-wrap items-center gap-2">
                         <a
                           href={`mailto:${m.email}?subject=${encodeURIComponent(
-                            `Re: ${m.subject}`
+                            `Re: ${subjectLabel(m.subject)}`
                           )}`}
                           className="panel-btn panel-btn-primary !py-1.5 text-xs"
                         >

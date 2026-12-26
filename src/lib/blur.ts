@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
+import { BLOB_HOST } from "@/lib/blob-host";
 import { SITE_URL } from "@/lib/site-url";
 
 /**
@@ -30,7 +31,7 @@ async function readLocal(url: string): Promise<Buffer | null> {
     const rel = url.split("?")[0].replace(/^\/+/, "");
     const full = path.join(process.cwd(), "public", rel);
     // Refuse to climb out of public/ on a crafted path.
-    if (!full.startsWith(path.join(process.cwd(), "public"))) return null;
+    if (!full.startsWith(path.join(process.cwd(), "public") + path.sep)) return null;
     const stat = await fs.stat(full);
     if (stat.size > MAX_BYTES) return null;
     return await fs.readFile(full);
@@ -39,12 +40,41 @@ async function readLocal(url: string): Promise<Buffer | null> {
   }
 }
 
+/** The server only ever fetches from this site and its own upload store. */
+const ALLOWED_HOSTS = new Set([new URL(SITE_URL).hostname, BLOB_HOST]);
+
 async function fetchRemote(url: string): Promise<Buffer | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return null;
+    if (!ALLOWED_HOSTS.has(new URL(url).hostname)) return null;
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000), redirect: "error" });
+    if (!res.ok || Number(res.headers.get("content-length")) > MAX_BYTES) return null;
     const buf = Buffer.from(await res.arrayBuffer());
     return buf.byteLength > MAX_BYTES ? null : buf;
+  } catch {
+    return null;
+  }
+}
+
+/** A published picture's bytes, or null when it cannot be reached. */
+async function readImage(url: string): Promise<Buffer | null> {
+  if (!url) return null;
+  return url.startsWith("/")
+    ? ((await readLocal(url)) ??
+        // public/ is not always on the serverless filesystem, so fall back to
+        // asking the site for its own file.
+        (await fetchRemote(`${SITE_URL}${url}`)))
+    : fetchRemote(url);
+}
+
+/** Real dimensions and placeholder of a published picture, in one read. */
+export async function describeImage(
+  url: string
+): Promise<{ width: number; height: number; blurDataUrl: string | null } | null> {
+  const image = await readImage(url);
+  if (!image) return null;
+  try {
+    const { width, height } = (await sharp(image).metadata()).autoOrient;
+    return { width, height, blurDataUrl: await blurPlaceholder(image) };
   } catch {
     return null;
   }
@@ -63,15 +93,6 @@ async function fetchRemote(url: string): Promise<Buffer | null> {
  * fails because a picture could not be reached.
  */
 export async function blurForUrl(url: string): Promise<string | null> {
-  if (!url) return null;
-  const image = url.startsWith("/")
-    ? ((await readLocal(url)) ??
-      // public/ is not always on the serverless filesystem, so fall back to
-      // asking the site for its own file.
-      (await fetchRemote(`${SITE_URL}${url}`)))
-    : /^https?:\/\//.test(url)
-      ? await fetchRemote(url)
-      : null;
-
+  const image = await readImage(url);
   return image ? blurPlaceholder(image) : null;
 }

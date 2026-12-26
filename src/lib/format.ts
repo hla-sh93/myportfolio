@@ -33,3 +33,9 @@ export function siteDay(instant: string | Date): Date {
   const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   return new Date(part("year"), part("month") - 1, part("day"));
 }
+
+/** "PROJECT_INQUIRY" as stored, "Project inquiry" as read in the panel and by email. */
+export function subjectLabel(subject: string): string {
+  const words = subject.replace(/_/g, " ").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

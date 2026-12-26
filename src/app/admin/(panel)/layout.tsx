@@ -1,5 +1,5 @@
 import { AdminShell } from "@/components/admin/AdminShell";
-import { getStoredMessages } from "@/lib/content-store";
+import { getMessageCounts } from "@/lib/content-store";
 import { requireAdminPage } from "@/lib/admin-guard";
 
 export default async function AdminPanelLayout({
@@ -9,8 +9,7 @@ export default async function AdminPanelLayout({
 }) {
   const session = await requireAdminPage();
 
-  const messages = await getStoredMessages();
-  const unread = messages.filter((m) => !m.read).length;
+  const { unread } = await getMessageCounts();
 
   return (
     <AdminShell email={session.user.email ?? "admin"} unread={unread}>

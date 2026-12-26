@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { isAdmin } from "@/lib/admin-guard";
 import { blurPlaceholder } from "@/lib/blur";
 import { safeName, saveMedia } from "@/lib/media-store";
+import { buildRateLimitResponse, uploadRateLimit } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
 
@@ -35,10 +36,35 @@ const IMAGE_TYPES = [
 ];
 const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
+/**
+ * The declared type comes from the browser; the first bytes come from the
+ * file. Images are re-encoded, which proves them; video is stored as it is,
+ * so it is checked here.
+ */
+function isVideoFile(input: Buffer, type: string): boolean {
+  return type === "video/webm"
+    ? input.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))
+    : input.subarray(4, 8).toString("latin1") === "ftyp";
+}
+
 export async function POST(req: Request) {
   const session = await auth();
   if (!isAdmin(session)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const limited = buildRateLimitResponse(
+    await uploadRateLimit.limit(`upload:${session?.user?.email ?? "admin"}`),
+    "upload"
+  );
+  if (limited) return limited;
+
+  // Refused before the body is read into memory.
+  if (Number(req.headers.get("content-length")) > MAX_VIDEO_BYTES + 1024 * 1024) {
+    return NextResponse.json(
+      { error: "Upload too large for the server. Try a smaller file." },
+      { status: 413 }
+    );
   }
 
   let form: FormData;
@@ -81,6 +107,9 @@ export async function POST(req: Request) {
           },
           { status: 413 }
         );
+      }
+      if (!isVideoFile(input, type)) {
+        return NextResponse.json({ error: "This file is not a video." }, { status: 415 });
       }
       const ext = type === "video/webm" ? "webm" : "mp4";
       const saved = await saveMedia(input, safeName(file.name, ext), type);
@@ -133,6 +162,15 @@ export async function POST(req: Request) {
         : 0,
     });
   } catch (error) {
+    if (error instanceof Error && /pixel limit/i.test(error.message)) {
+      return NextResponse.json(
+        { error: "The picture has too many pixels. Resize it and try again." },
+        { status: 413 }
+      );
+    }
+    if (error instanceof Error && /unsupported image format/i.test(error.message)) {
+      return NextResponse.json({ error: "This file is not a picture." }, { status: 415 });
+    }
     console.error("[upload] failed", error);
     return NextResponse.json(
       { error: "Could not process this file." },

@@ -54,8 +54,10 @@ function subscribe(onChange: () => void) {
 }
 
 /** The live counts, or null until they arrive (render the cached ones meanwhile). */
-export function useLiveCounts(type: Kind, slug: string): Counts | null {
-  useEffect(() => load(type, slug), [type, slug]);
+export function useLiveCounts(type: Kind, slug: string, enabled = true): Counts | null {
+  useEffect(() => {
+    if (enabled) load(type, slug);
+  }, [type, slug, enabled]);
   return useSyncExternalStore(
     subscribe,
     () => values.get(id(type, slug)) ?? null,

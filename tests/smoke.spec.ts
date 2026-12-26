@@ -44,16 +44,33 @@ test("projects: filter, sort, and open a case study", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/en/projects");
   const cards = page.locator("main a[href*='/projects/detail/']");
-  const total = await cards.count();
-  expect(total).toBeGreaterThan(10);
+  // Opens on the selected six; the rest come on demand.
+  await expect(cards).toHaveCount(6);
+  await page.getByRole("button", { name: /^Show more/ }).click();
+  await expect(cards).toHaveCount(18);
 
-  await page.getByRole("button", { name: "UI/UX", exact: true }).click();
-  await expect.poll(() => cards.count()).toBeLessThan(total);
+  // Each category button carries its count, and the list agrees with it.
+  const videos = page.getByRole("button", { name: /^Videos \d+$/ });
+  const count = Number((await videos.innerText()).match(/\d+/)![0]);
+  await videos.click();
+  await expect(cards).toHaveCount(Math.min(count, 12));
 
+  // A search with no match says so, and one click brings everything back.
+  // On a phone the search row folds away once the page is scrolled.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.getByLabel("Search projects").fill("zzzz");
+  await expect(cards).toHaveCount(0);
+  await page.getByRole("button", { name: "Show all projects" }).click();
+  await expect(cards).toHaveCount(18); // as far as it was opened before
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.getByLabel("Sort projects").selectOption("az");
-  const titles = await cards.locator("h2").allInnerTexts();
-  const sorted = [...titles].sort((a, b) => a.localeCompare(b, "en"));
-  expect(titles).toEqual(sorted);
+  // Retried: cards on their way out stay in the list for a moment.
+  await expect(async () => {
+    const titles = await cards.locator("h2").allInnerTexts();
+    expect(titles).toHaveLength(12);
+    expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, "en")));
+  }).toPass({ timeout: 8000 });
 
   await page.goto("/en/projects");
   await cards.first().click();
@@ -77,6 +94,32 @@ test("an article renders with its structured data and related reading", async ({
   const types = blocks.map((b) => JSON.parse(b)["@type"]);
   expect(types).toContain("BlogPosting");
   await expect(page.locator("#related-heading")).toBeVisible();
+});
+
+test("a start-a-project button opens the form on a project inquiry", async ({ page }) => {
+  await page.goto("/en/contact");
+  await expect(page.locator("select[name=subject]")).toHaveValue(/general/i);
+  await page.goto("/en");
+  await page.locator("main a[href*='/contact?subject=project']").first().click();
+  await expect(page.locator("select[name=subject]")).toHaveValue(/project/i);
+  await expect(page.locator("form a[href$='/privacy']")).toBeVisible();
+});
+
+test("the admin console only runs scripts named by its own response", async ({ page, request }) => {
+  const policy = async () => (await request.get("/admin/login")).headers()["content-security-policy"];
+  const [first, second] = [await policy(), await policy()];
+  expect(first).toMatch(/script-src 'self' 'nonce-[^']+'/);
+  expect(first).not.toMatch(/script-src[^;]*unsafe-inline/);
+  expect(first).not.toBe(second);
+
+  // A blocked script is a console message, not an exception.
+  const errors = trackErrors(page);
+  page.on("console", (m) => {
+    if (m.type() === "error" && m.text().includes("Content Security Policy")) errors.push(m.text());
+  });
+  await page.goto("/admin/login");
+  await page.waitForLoadState("networkidle");
+  expect(errors).toEqual([]);
 });
 
 test("contact form flags empty fields and keeps a failed send on screen", async ({ page }) => {

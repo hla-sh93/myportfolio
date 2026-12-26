@@ -1,21 +1,13 @@
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { ToastProvider } from "@/components/ui/Toast";
-import { Poppins, JetBrains_Mono, Tajawal } from "next/font/google";
+import { Poppins, JetBrains_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import "../globals.css";
 
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-poppins",
-  display: "swap",
-});
-
-// The panel edits Arabic content — without this, every Arabic title, body and
-// label in the dashboard falls back to whatever face the OS supplies.
-const tajawal = Tajawal({
-  subsets: ["arabic"],
-  weight: ["400", "500", "700"],
-  variable: "--font-tajawal",
   display: "swap",
 });
 
@@ -33,17 +25,19 @@ export const metadata = { title: "Admin | حلا شندية" };
  * The auth gate + sidebar live in the (panel) route group so /admin/login
  * can render without a session.
  */
-export default function AdminRootLayout({
+export default async function AdminRootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <body
-        className={`${poppins.variable} ${jetbrainsMono.variable} ${tajawal.variable} antialiased`}
+        className={`${poppins.variable} ${jetbrainsMono.variable} antialiased`}
       >
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           <ToastProvider>{children}</ToastProvider>
         </ThemeProvider>
       </body>

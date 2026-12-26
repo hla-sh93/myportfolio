@@ -76,9 +76,9 @@ export async function syncContentFromBundle(mode: SyncMode = "missing"): Promise
         if (exists) report.updated++;
         else report.created++;
       } catch (error) {
-        report.failed.push(
-          `${kind} ${item.slug}: ${error instanceof Error ? error.message : String(error)}`
-        );
+        // The driver's own message names tables and columns; it goes to the log.
+        console.error(`[sync] ${kind} ${item.slug} failed`, error);
+        report.failed.push(`${kind} ${item.slug}: the database refused it (details in the server log)`);
       }
     }
   }

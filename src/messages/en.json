@@ -201,7 +201,8 @@
       "sortNewest": "Newest",
       "sortLiked": "Most Liked",
       "sortAZ": "A–Z",
-      "sortLabel": "Sort projects"
+      "sortLabel": "Sort projects",
+      "sortFeatured": "Selected first"
     },
     "prevProject": "Previous project",
     "nextProject": "Next project",
@@ -238,7 +239,13 @@
       "wallTitle": "The delivered sites"
     },
     "metaTitle": "UI/UX, Web & Graphic Design Work",
-    "related": "More work like this"
+    "related": "More work like this",
+    "showMore": "Show more",
+    "empty": {
+      "title": "No matching projects",
+      "hint": "Try another word or a different category.",
+      "reset": "Show all projects"
+    }
   },
   "blog": {
     "title": "Blog",
@@ -297,7 +304,9 @@
         "messageRequired": "Please write a message",
         "messageMin": "Message must be at least 10 characters",
         "messageMax": "Message must be at most 5000 characters"
-      }
+      },
+      "privacyNote": "Your details are used only to answer your message. <link>Privacy policy</link>",
+      "recaptchaNotice": "This site is protected by reCAPTCHA and the Google <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply."
     },
     "info": {
       "email": "Email",
@@ -315,7 +324,9 @@
   "footer": {
     "rights": "All rights reserved.",
     "tagline": "Design and front-end development, from Lattakia.",
-    "localTime": "Local time"
+    "localTime": "Local time",
+    "pages": "Pages",
+    "privacy": "Privacy policy"
   },
   "common": {
     "error": "Something went wrong",
@@ -368,5 +379,32 @@
     "tools": "Tools & technologies",
     "moreWork": "Previous and next",
     "tocToggle": "Table of contents"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "subtitle": "Privacy",
+    "description": "What this site collects, why, and how long it is kept.",
+    "sections": {
+      "form": {
+        "title": "Contact form messages",
+        "body": "When you send a message, your name, email, subject and message are saved. They are used only to answer you. They are not sold or used for marketing. A copy may reach my inbox through an email service provider."
+      },
+      "retention": {
+        "title": "How long it is kept",
+        "body": "A message stays saved until I delete it from the inbox. You can ask for yours to be deleted at any time by writing to <email>hla.shindeah@gmail.com</email>."
+      },
+      "stats": {
+        "title": "Visit statistics",
+        "body": "The site counts how many times each page is viewed per day, with no name, IP address or device details. Vercel Speed Insights may measure how fast pages load, without identifying visitors. There are no ads and no marketing trackers."
+      },
+      "browser": {
+        "title": "What your browser keeps",
+        "body": "Your browser remembers the language, the light or dark theme and the work you liked, so the site can recall them on your next visit. You can clear this in your browser settings."
+      },
+      "security": {
+        "title": "Protection and hosting",
+        "body": "Your IP address is used briefly to limit repeated submissions and is not saved with the message. The site is hosted on Vercel and its database on Neon; each keeps technical logs under its own policy."
+      }
+    }
   }
 }

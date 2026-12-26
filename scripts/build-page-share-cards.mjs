@@ -32,18 +32,25 @@ const en = JSON.parse(fs.readFileSync("src/messages/en.json", "utf8"));
 
 /** key → [title, label] per locale, taken from the same strings the pages use. */
 const PAGES = {
-  home: { ar: [ar.hero.name, ar.hero.title], en: [en.hero.name, en.hero.title] },
+  home: { ar: [ar.hero.name, ar.projects.subtitle], en: [en.hero.name, en.projects.subtitle] },
   projects: { ar: [ar.projects.heading, ar.projects.subtitle], en: [en.projects.heading, en.projects.subtitle] },
   blog: { ar: [ar.blog.heading, ar.blog.subtitle], en: [en.blog.heading, en.blog.subtitle] },
   about: { ar: [ar.about.title, ar.about.subtitle], en: [en.about.title, en.about.subtitle] },
   contact: { ar: [ar.contact.title, ar.contact.subtitle], en: [en.contact.title, en.contact.subtitle] },
 };
 
+/** The two cards people share most open with a finished piece, not a colour. */
+const SHOTS = {
+  home: "public/images/projects/border-ports-app/factory-mobile-02-mob-trio-flat.webp",
+  projects: "public/images/projects/stories-coffee-brand/factory-branding-01-ready-01.webp",
+};
+const dataUrl = (file) => `data:image/webp;base64,${fs.readFileSync(file).toString("base64")}`;
+
 const GROUND = "#081120";
 const ACCENT = "#5B5BF0";
 const ACCENT_SOFT = "#38D6F5";
 
-function cardHtml(locale, title, label) {
+function cardHtml(locale, title, label, shot) {
   const rtl = locale === "ar";
   const family = rtl ? "Tajawal" : "'Space Grotesk'";
   const fonts = rtl
@@ -67,13 +74,19 @@ function cardHtml(locale, title, label) {
   .foot{display:flex;align-items:flex-end;justify-content:space-between}
   .mark{font-size:34px;font-weight:700}
   .mark span{color:${ACCENT_SOFT}}
+  .shot{position:absolute;top:0;bottom:8px;inset-inline-end:0;width:620px;background:url(${shot ? dataUrl(shot) : ""}) center/cover}
+  .split{padding-inline-end:660px}
+  .split h1{font-size:${rtl ? 76 : 64}px}
+  .split .disc{font-size:26px;line-height:1.5;color:rgba(255,255,255,.75)}
+  .split .foot{flex-direction:column;align-items:flex-start;gap:6px}
   .disc{font-size:22px;color:rgba(255,255,255,.55)}
-</style></head><body>
+</style></head><body class="${shot ? "split" : ""}">
+${shot ? `<div class="shot"></div>` : ""}
 <div class="chip"><i></i>${label}</div>
 <h1>${title}</h1>
 <div class="foot">
-  <div class="mark">${rtl ? "حلا شندية" : "Hla Shindeah"}<span>.</span></div>
-  <div class="disc" dir="ltr">UI/UX · Front-End · Brand · Motion</div>
+  ${title === (rtl ? ar : en).hero.name ? "" : `<div class="mark">${rtl ? "حلا شندية" : "Hla Shindeah"}<span>.</span></div>`}
+  ${shot ? `<div class="disc">${(rtl ? ar : en).hero.title}</div>` : `<div class="disc" dir="ltr">UI/UX · Front-End · Brand · Motion</div>`}
 </div>
 </body></html>`;
 }
@@ -91,7 +104,7 @@ for (const [key, byLocale] of Object.entries(PAGES)) {
     const [title, label] = byLocale[locale];
     const page = await browser.newPage();
     await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
-    await page.setContent(cardHtml(locale, title, label), { waitUntil: "networkidle0" });
+    await page.setContent(cardHtml(locale, title, label, SHOTS[key]), { waitUntil: "networkidle0" });
     await page.evaluate(() => document.fonts.ready);
     await new Promise((r) => setTimeout(r, 300));
     const name = `page-${locale}-${key}`;

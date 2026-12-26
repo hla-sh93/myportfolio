@@ -1,6 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
+import { START_PROJECT_HREF } from "@/lib/start-project";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -60,7 +61,7 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
                 which made the button chase the cursor and jitter at its own
                 edge. The hover now only changes colour. */}
             <Link
-              href="/contact"
+              href={START_PROJECT_HREF}
               className={`shine group flex items-center gap-2.5 rounded-full bg-white font-bold text-accent-deep transition-colors duration-300 hover:bg-[#5B5BF0] hover:text-white ${
                 contained ? "px-7 py-3.5 text-sm" : "px-9 py-4.5 text-base"
               }`}
@@ -85,19 +86,20 @@ export function CTABanner({ contained = false }: { contained?: boolean }) {
 
         {/* Direct line — quiet, factual */}
         <div
-          className={`shrink-0 border-s-2 border-[#38D6F5]/40 ps-5 text-sm leading-relaxed text-white/50 ${
+          className={`shrink-0 border-s-2 border-[#38D6F5]/40 ps-5 text-sm leading-relaxed text-white/70 ${
             contained ? "mt-10" : ""
           }`}
         >
           <p className="font-bold uppercase tracking-[0.18em] text-white/70">
             {t("directLabel")}
           </p>
+          {/* dir on the text, not on a block: an LTR block aligns to the far
+              side of an Arabic page, away from its label. */}
           <a
-            dir="ltr"
             href="mailto:hla.shindeah@gmail.com"
-            className="mt-2 block font-mono text-white/80 transition-colors hover:text-white"
+            className="mt-2 inline-block font-mono text-white/80 transition-colors hover:text-white"
           >
-            hla.shindeah@gmail.com
+            <bdi dir="ltr">hla.shindeah@gmail.com</bdi>
           </a>
         </div>
       </div>

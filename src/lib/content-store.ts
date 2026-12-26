@@ -11,6 +11,7 @@
  */
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import fs from "node:fs";
 import path from "node:path";
 import { db } from "@/lib/db";
@@ -621,6 +622,48 @@ export async function upsertProject(
   writeFileCollection("projects", all);
 }
 
+/**
+ * Flips one flag, from the value stored now. Going through upsertProject
+ * wrote the whole project back from an hour-old cached copy, which could undo
+ * a newer edit for the sake of a checkbox. False when there is no such row.
+ */
+export async function toggleProjectFlag(
+  id: string,
+  key: "published" | "featured"
+): Promise<boolean> {
+  try {
+    const row = await db.project.findUnique({ where: { id }, select: { published: true, featured: true } });
+    if (row) {
+      await db.project.update({ where: { id }, data: { [key]: !row[key] } });
+      return true;
+    }
+    if (dbConfigured()) return false;
+  } catch (e) {
+    writeFailed("toggle", e);
+  }
+  const all = readFileCollection<StoredProject>("projects", seedProjects);
+  const p = all.find((x) => x.id === id);
+  if (!p) return false;
+  p[key] = !p[key];
+  return writeFileCollection("projects", all);
+}
+
+/** Whether another entry already has this address, asked of the store itself. */
+export async function isSlugTaken(kind: "project" | "article", slug: string, exceptId: string): Promise<boolean> {
+  const where = { slug, id: { not: exceptId } };
+  try {
+    const n = kind === "project" ? await db.project.count({ where }) : await db.article.count({ where });
+    if (n > 0 || dbConfigured()) return n > 0;
+  } catch (e) {
+    readFailed("slug", e);
+  }
+  const all: { id: string; slug: string }[] =
+    kind === "project"
+      ? readFileCollection<StoredProject>("projects", seedProjects)
+      : readFileCollection<StoredArticle>("articles", seedArticles);
+  return all.some((x) => x.slug === slug && x.id !== exceptId);
+}
+
 export async function deleteProject(id: string) {
   try {
     await db.project.delete({ where: { id } });
@@ -785,9 +828,8 @@ async function readStoredStats(): Promise<StoredStat[]> {
 export async function saveStats(stats: StoredStat[]) {
   try {
     // Sequential rather than $transaction: the Neon HTTP driver has no
-    // transaction support, and a batch here would fail as a whole.
-    const keep = stats.map((s) => s.id).filter(Boolean);
-    await db.highlight.deleteMany({ where: { id: { notIn: keep } } });
+    // transaction support, and a batch here would fail as a whole. Rows are
+    // removed last, so a write that fails half way loses nothing.
     for (const [i, s] of stats.entries()) {
       const row = {
         value: s.value,
@@ -803,6 +845,7 @@ export async function saveStats(stats: StoredStat[]) {
         update: row,
       });
     }
+    await db.highlight.deleteMany({ where: { id: { notIn: stats.map((s) => s.id) } } });
     return;
   } catch (e) {
     writeFailed("saveStats", e);
@@ -857,19 +900,36 @@ export async function deleteCertificate(id: string) {
 
 /* ── contact messages ─────────────────────────────────────────────────── */
 
-export async function getStoredMessages(): Promise<StoredMessage[]> {
+/** Newest first; `limit` for a preview. */
+export async function getStoredMessages(limit?: number): Promise<StoredMessage[]> {
   try {
     const rows = await db.contactMessage.findMany({
       orderBy: { createdAt: "desc" },
+      take: limit,
     });
     return rows.map(toMessage);
   } catch (e) {
     readFailed("messages", e);
   }
-  return readFileCollection<StoredMessage>("messages", () => []).sort(
-    (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)
-  );
+  return readFileCollection<StoredMessage>("messages", () => [])
+    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt))
+    .slice(0, limit);
 }
+
+/** How many messages there are and how many are unread, without loading them. */
+export const getMessageCounts = cache(async (): Promise<{ total: number; unread: number }> => {
+  try {
+    const [total, unread] = await Promise.all([
+      db.contactMessage.count(),
+      db.contactMessage.count({ where: { read: false } }),
+    ]);
+    return { total, unread };
+  } catch (e) {
+    readFailed("message counts", e);
+  }
+  const all = readFileCollection<StoredMessage>("messages", () => []);
+  return { total: all.length, unread: all.filter((m) => !m.read).length };
+});
 
 /** True when the message is stored somewhere durable; the route tells the visitor otherwise. */
 export async function addMessage(
@@ -917,6 +977,14 @@ export async function deleteMessage(id: string) {
     all.filter((m) => m.id !== id)
   );
 }
+
+/* ── uncached readers ─────────────────────────────────────────────────────
+   For the admin's saves, which build the new record on top of the stored
+   one and must not start from an hour-old copy. */
+
+export const getFreshProject = readStoredProject;
+export const getFreshArticle = readStoredArticle;
+export const getFreshCertificates = readStoredCertificates;
 
 /* ── cached readers ───────────────────────────────────────────────────────
    Every public page used to query Postgres on every request — a ~300 ms

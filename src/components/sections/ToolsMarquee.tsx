@@ -34,7 +34,7 @@ function Words({ offset }: { offset: number }) {
         <span key={tool} className="flex items-center">
           <span
             className={`marquee-word px-5 font-display text-xl md:px-8 md:text-3xl ${
-              (i + offset) % 2 === 0 ? "text-text-primary" : "text-text-tertiary/50"
+              (i + offset) % 2 === 0 ? "text-text-primary" : "text-text-tertiary"
             }`}
           >
             {tool}

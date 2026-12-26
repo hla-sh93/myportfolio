@@ -5,6 +5,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { flushSync } from "react-dom";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { START_PROJECT_HREF } from "@/lib/start-project";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -109,8 +110,9 @@ export function Navbar() {
         ? Moon
         : Sun;
 
+  // 44px: the comfortable touch size. The icons keep their own.
   const controlBtn =
-    "flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-accent-light hover:text-accent";
+    "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-accent-light hover:text-accent";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
@@ -118,10 +120,12 @@ export function Navbar() {
       <nav
         aria-label={tA("mainNav")}
         className={cn(
-          "mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border px-2.5 ps-6 transition-all duration-300",
+          "mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border px-1.5 ps-6 transition-all duration-300",
           scrolled || mobileOpen
             ? "border-border bg-surface-acrylic shadow-lg backdrop-blur-2xl"
-            : "border-transparent bg-transparent"
+            : // The light theme opens on a brand-coloured header, so the bar
+              // keeps its own ground there; on dark it floats bare.
+              "border-border bg-surface-acrylic dark:border-transparent dark:bg-transparent"
         )}
       >
         {/* Logo */}
@@ -169,7 +173,7 @@ export function Navbar() {
         </ul>
 
         {/* Controls */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center">
           <button
             onClick={cycleTheme}
             className={controlBtn}
@@ -191,7 +195,7 @@ export function Navbar() {
 
           {/* CTA — the one primary action (desktop) */}
           <Link
-            href="/contact"
+            href={START_PROJECT_HREF}
             className="shine ms-1 hidden items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-accent-hover lg:flex"
           >
             {tCommon("startProject")}
@@ -245,7 +249,7 @@ export function Navbar() {
               })}
               <li className="mt-2 border-t border-border pt-3">
                 <Link
-                  href="/contact"
+                  href={START_PROJECT_HREF}
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 text-base font-bold text-white"
                 >

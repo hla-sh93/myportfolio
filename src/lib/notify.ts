@@ -1,4 +1,5 @@
 import "server-only";
+import { subjectLabel } from "@/lib/format";
 
 /**
  * Tells the site owner a contact message arrived. Messages used to land in
@@ -35,9 +36,9 @@ export async function notifyNewMessage(m: Message): Promise<void> {
         from,
         to: [to],
         reply_to: m.email,
-        subject: `New message: ${oneLine(m.subject)} (${oneLine(m.name)})`,
-        text: `${m.name} <${m.email}>\nSubject: ${m.subject}\n\n${m.message}\n\nReply to this email to answer them directly.`,
-        html: `<p><strong>${escapeHtml(m.name)}</strong> &lt;${escapeHtml(m.email)}&gt;<br>Subject: ${escapeHtml(m.subject)}</p><p style="white-space:pre-wrap">${escapeHtml(m.message)}</p><p style="color:#666">Reply to this email to answer them directly.</p>`,
+        subject: `New message: ${oneLine(subjectLabel(m.subject))} (${oneLine(m.name)})`,
+        text: `${m.name} <${m.email}>\nSubject: ${subjectLabel(m.subject)}\n\n${m.message}\n\nReply to this email to answer them directly.`,
+        html: `<p><strong>${escapeHtml(m.name)}</strong> &lt;${escapeHtml(m.email)}&gt;<br>Subject: ${escapeHtml(subjectLabel(m.subject))}</p><p style="white-space:pre-wrap">${escapeHtml(m.message)}</p><p style="color:#666">Reply to this email to answer them directly.</p>`,
       }),
       signal: AbortSignal.timeout(8000),
     });

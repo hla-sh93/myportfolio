@@ -4,8 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { ProjectCardData } from "@/types";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Eye } from "lucide-react";
-import { formatNumber } from "@/lib/format";
+import { ArrowUpRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { LikeButton } from "./LikeButton";
@@ -43,12 +42,17 @@ export function ProjectCard({
 
   const title = locale === "ar" ? project.titleAr : project.titleEn;
   const description = locale === "ar" ? project.descAr : project.descEn;
-  const views = project.views ?? 0;
   const categoryLabel = t(
     `categories.${categoryKeyMap[project.category] || project.category.toLowerCase()}` as Parameters<
       typeof t
     >[0]
   );
+
+  // Roles are stored once in English; each language reads its own wording.
+  const role =
+    project.role && t.has(`detail.roles.${project.role}`)
+      ? t(`detail.roles.${project.role}` as Parameters<typeof t>[0])
+      : project.role;
 
   return (
     <motion.div
@@ -85,7 +89,8 @@ export function ProjectCard({
             className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
             sizes={
               isGrid
-                ? "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                ? // two columns from 640px, three from 1024, 352px at most
+                  "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 352px"
                 : "(max-width: 640px) 100vw, 288px"
             }
             placeholder={project.blurDataUrl ? "blur" : "empty"}
@@ -103,7 +108,7 @@ export function ProjectCard({
           <div className="flex items-start justify-between gap-3">
             {/* Hover recolours the title instead of underlining it — a rule
                 under Arabic type collides with the descenders. */}
-            <TitleTag className="line-clamp-1 font-display text-lg font-bold text-text-primary transition-colors duration-300 group-hover:text-accent md:text-xl">
+            <TitleTag className="line-clamp-2 font-display text-lg font-bold text-text-primary transition-colors duration-300 group-hover:text-accent md:text-xl">
               {title}
             </TitleTag>
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border-strong text-text-secondary transition-all duration-300 group-hover:rotate-45 group-hover:border-accent group-hover:text-accent rtl:-scale-x-100 rtl:group-hover:-rotate-45">
@@ -114,12 +119,16 @@ export function ProjectCard({
             {description}
           </p>
 
-          <div className="mt-auto flex items-center gap-1.5 pt-3 text-text-tertiary">
-            <Eye className="h-4 w-4" />
-            <span className="text-xs font-semibold tabular-nums">
-              {formatNumber(views, locale)}
-            </span>
-          </div>
+          {/* What helps someone choose: the part played, and when. A view
+              count stood here; it measured traffic, not the work, and lives
+              in the admin panel. */}
+          {(role || project.year) && (
+            <p className="mt-auto flex flex-wrap items-center gap-x-2 pt-3 text-xs font-semibold text-text-tertiary">
+              {role && <span>{role}</span>}
+              {role && project.year && <span aria-hidden>·</span>}
+              {project.year && <span className="tabular-nums">{project.year}</span>}
+            </p>
+          )}
         </div>
       </Link>
 

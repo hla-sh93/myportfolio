@@ -1,6 +1,7 @@
 import { useTranslations, useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ArrowUpRight, Dribbble, Linkedin, Mail } from "lucide-react";
+import { START_PROJECT_HREF } from "@/lib/start-project";
 import { LocalTime } from "./local-time";
 
 const socialLinks = [
@@ -49,7 +50,7 @@ export function Footer() {
           </div>
 
           <Link
-            href="/contact"
+            href={START_PROJECT_HREF}
             className="shine group inline-flex w-fit items-center gap-3 rounded-full bg-accent px-8 py-4 text-base font-bold text-white transition-colors hover:bg-accent-hover"
           >
             {t("common.startProject")}
@@ -64,7 +65,7 @@ export function Footer() {
         <div className="grid gap-10 border-t border-border pt-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-text-tertiary">
-              {t("nav.home")}
+              {t("footer.pages")}
             </h2>
             <ul className="space-y-2.5">
               {navLinks.map(({ href, key }) => (
@@ -120,10 +121,13 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 flex items-center justify-center border-t border-border pt-7">
-          <p className="text-xs text-text-tertiary">
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-border pt-7 text-xs text-text-secondary">
+          <p>
             &copy; {year} {t("hero.name")}. {t("footer.rights")}
           </p>
+          <Link href="/privacy" className="inline-block py-1 font-medium transition-colors hover:text-accent">
+            {t("footer.privacy")}
+          </Link>
         </div>
       </div>
 

@@ -5,8 +5,8 @@ import { blogCategoryLabel } from "@/lib/blog-categories";
 import type { ArticleCardData } from "@/types";
 import { format } from "date-fns";
 import { arSA, enUS } from "date-fns/locale";
-import { ArrowUpRight, Clock, Eye } from "lucide-react";
-import { formatNumber, siteDay } from "@/lib/format";
+import { ArrowUpRight, Clock } from "lucide-react";
+import { siteDay } from "@/lib/format";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 
@@ -59,7 +59,7 @@ export function BlogCard({ article, titleAs: TitleTag = "h3" }: BlogCardProps) {
               alt={title}
               fill
               className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 352px"
             />
           </div>
 
@@ -89,12 +89,6 @@ export function BlogCard({ article, titleAs: TitleTag = "h3" }: BlogCardProps) {
                 <span className="flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5" />
                   {t("readTime", { count: isRtl ? article.readTimeAr : article.readTimeEn })}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Eye className="h-3.5 w-3.5" />
-                  <span className="tabular-nums">
-                    {formatNumber(article.views ?? 0, locale)}
-                  </span>
                 </span>
               </div>
 

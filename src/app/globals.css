@@ -6,8 +6,143 @@
    on a light-themed page in a dark OS painted pale text on a white page. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ─── Tajawal ───
+   Served from public/fonts rather than through next/font so each language can
+   preload its own faces (see [locale]/layout.tsx): next/font preloads every declared
+   face on every page or none, and with none the headline was laid out in the
+   fallback first and pushed the page down when Tajawal arrived. */
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/tajawal-400-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/tajawal-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/tajawal-500-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/tajawal-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/tajawal-700-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/tajawal-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/tajawal-900-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/tajawal-900-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal Fallback";
+  src: local("Arial");
+  ascent-override: 67.93%;
+  descent-override: 37.71%;
+  line-gap-override: 21.13%;
+  size-adjust: 94.66%;
+}
+
+/* Latin, for the English pages: Poppins for text, Space Grotesk for
+   headlines. Same reasoning as Tajawal above. */
+@font-face {
+  font-family: "Poppins";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/poppins-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/poppins-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/poppins-600-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-700-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 900;
+  font-display: swap;
+  src: url("/fonts/poppins-900-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/space-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-200B, U+200F-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins Fallback";
+  src: local("Arial");
+  ascent-override: 93.62%;
+  descent-override: 31.21%;
+  line-gap-override: 8.92%;
+  size-adjust: 112.16%;
+}
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Arial");
+  ascent-override: 89.71%;
+  descent-override: 26.62%;
+  line-gap-override: 0%;
+  size-adjust: 109.69%;
+}
+
 /* ─── Design Tokens ─── */
 :root {
+  --font-poppins: "Poppins", "Poppins Fallback";
+  --font-space-grotesk: "Space Grotesk", "Space Grotesk Fallback";
+  --font-tajawal: "Tajawal", "Tajawal Fallback";
+
   /* Accent — "Fluent": indigo into sky blue on deep navy.
      --accent is the fill (white text on it clears 6:1); --accent-2 is the
      second hue, used only in gradients, glows and large display type. */
@@ -25,18 +160,23 @@
      above 5.9:1 across the whole fill. */
   --grad-fill: linear-gradient(110deg, #4F46E5, #0369A1);
 
-  /* Light Mode Surfaces (cool off-white under the navy text) */
-  --background: #F5F8FC;
+  /* Light Mode Surfaces. The ground is a real pale blue, so white cards
+     stand on it: at #F5F8FC the two were 1.07:1 and every section ran into
+     the next. */
+  --background: #E6EDF9;
   --foreground: #0B1530;
   --surface: #FFFFFF;
   --surface-elevated: rgba(255, 255, 255, 0.72);
-  --surface-acrylic: rgba(245, 248, 252, 0.85);
+  --surface-acrylic: rgba(248, 250, 255, 0.9);
+  /* Card fill: white here, none on the dark theme (hairline only). */
+  --card: #FFFFFF;
 
   /* Text */
   --text-primary: #0B1530;
-  --text-secondary: #4A5874;
-  /* Real text (timeline roles, captions, card metadata) — 5.0:1. */
-  --text-tertiary: #5E6B86;
+  --text-secondary: #43506B;
+  /* Real text (timeline roles, captions, card metadata) — 5.2:1 on the
+     ground, more on a card. */
+  --text-tertiary: #54617B;
   /* Form errors. Tailwind's red-400 was 2.6:1 here. */
   --danger: #C81E1E;
 
@@ -100,6 +240,7 @@
   --surface: #0F1B30;
   --surface-elevated: rgba(15, 27, 48, 0.72);
   --surface-acrylic: rgba(8, 17, 32, 0.88);
+  --card: transparent;
 
   --accent: #5B5BF0; /* white text 5.0:1 */
   --accent-hover: #4848DC; /* darkens, as in the light theme: 6.5:1 */
@@ -150,6 +291,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-card: var(--card);
   --color-surface-elevated: var(--surface-elevated);
   --color-surface-acrylic: var(--surface-acrylic);
   --color-border: var(--border);
@@ -493,10 +635,12 @@ html {
 /* Entrance that runs from the first paint, with no JavaScript in the way.
    framer-motion's initial={{opacity:0}} is server-rendered as opacity:0 and
    stays so until hydration; the hero uses this instead, so its heading is
-   painted at once. The global reduced-motion rule cuts it to nothing. */
+   painted at once. It only moves: starting at opacity 0 kept the headline
+   from counting as painted until the animation ran. The global
+   reduced-motion rule cuts it to nothing. */
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(24px); }
+  to { transform: none; }
 }
 .rise-in {
   animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -712,17 +856,40 @@ html {
   animation: spin-slow 14s linear infinite;
 }
 
+/* ─── Brand room ───
+   A full surface in the brand colour, for the light theme only: page headers
+   and the home figures. It re-points the text and line tokens to white, so
+   whatever sits inside follows without knowing where it is. The dark theme
+   already carries the brand in its glow and stays as it was.
+   White is 5.9:1 or more across the whole fill, the softer white 4.9:1. */
+html:not(.dark) .brand-room {
+  --text-primary: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.88);
+  --text-tertiary: rgba(255, 255, 255, 0.85);
+  --accent-text: #BAE6FD;
+  --grad-text: linear-gradient(110deg, #FFFFFF 10%, #BAE6FD 90%);
+  --border: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.42);
+  --accent-glow: rgba(125, 211, 252, 0.3);
+  background: linear-gradient(110deg, #4338CA, #4F46E5 45%, #0369A1);
+  color: #fff;
+}
+html:not(.dark) .brand-room .chip-label::before {
+  background: #BAE6FD;
+}
+
 /* ─── Drake Layer ───
    The reference-template language: thin 1px bordered cards at 30px radius,
    uppercase pill chips, light-weight display headings, underline-only
    form fields. Everything reads through the existing tokens so light
    and dark both work. */
 
-/* Bordered line card — the Drake surface. No fill, just a hairline. */
+/* Bordered line card — the Drake surface: a hairline, on white in the
+   light theme and unfilled in the dark one. */
 .card-line {
   border: 1px solid var(--border-strong);
   border-radius: 30px;
-  background: transparent;
+  background: var(--card);
   transition:
     border-color 0.3s var(--ease-expo),
     background-color 0.3s var(--ease-expo);
@@ -1425,7 +1592,7 @@ html[data-intro="on"] .intro-loader {
   color: var(--accent);
 }
 
-/* The name fills with burgundy as the progress runs — the counter, the rail
+/* The name fills with the accent as the progress runs — the counter, the rail
    and the wordmark all report the same number. A clipped background, never a
    stroke: outlining type breaks Arabic ligatures. */
 @supports (-webkit-background-clip: text) or (background-clip: text) {
@@ -1487,12 +1654,12 @@ html[data-intro="on"] .intro-loader {
 
 /* exit — the curtain wipes up and the content inside leaves slightly ahead */
 .intro-loader[data-state="out"] {
-  animation: intro-wipe 0.62s var(--ease-expo) forwards;
+  animation: intro-wipe 0.46s var(--ease-expo) forwards;
   pointer-events: none;
 }
 .intro-loader[data-state="out"] .intro-row,
 .intro-loader[data-state="out"] .intro-center {
-  animation: intro-leave 0.34s var(--ease-expo) forwards;
+  animation: intro-leave 0.26s var(--ease-expo) forwards;
 }
 @keyframes intro-wipe {
   from { clip-path: inset(0 0 0 0); }

@@ -16,15 +16,25 @@ interface ProjectGridProps {
 
 const CATEGORIES = ["ALL", "VIDEOS", "GRAPHIC_DESIGN", "UIUX", "WEBSITES"] as const;
 
-/* The three orders whose labels were translated but never wired. */
-const SORTS = ["newest", "liked", "az"] as const;
+/* "featured" leads with the projects marked as featured in the panel, then
+   the newest. */
+const SORTS = ["featured", "newest", "liked", "az"] as const;
 type Sort = (typeof SORTS)[number];
-const sortLabelKey: Record<Sort, "filters.sortNewest" | "filters.sortLiked" | "filters.sortAZ"> = {
+const sortLabelKey: Record<
+  Sort,
+  "filters.sortFeatured" | "filters.sortNewest" | "filters.sortLiked" | "filters.sortAZ"
+> = {
+  featured: "filters.sortFeatured",
   newest: "filters.sortNewest",
   liked: "filters.sortLiked",
   az: "filters.sortAZ",
 };
 type Category = (typeof CATEGORIES)[number];
+
+/* The page opens on six selected pieces; a narrowed list opens on twelve.
+   All 55 at once was thirty phone screens of equal-looking cards. */
+const FIRST_SELECTED = 6;
+const PAGE = 12;
 
 /* Clears the fixed nav pill: 16px of top padding plus its 56px height,
    then 8px of air. Keep in sync with layout/navbar.tsx. */
@@ -57,12 +67,26 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
   const [picked, setPicked] = useState<Category | null>(null);
   const activeCategory: Category = picked ?? urlCategory ?? (initialCategory as Category);
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<Sort>("newest");
+  const [sort, setSort] = useState<Sort>("featured");
   const locale = useLocale();
   const [view, setView] = useState<"grid" | "list">("grid");
 
+  // How many cards are open, remembered for the last list it was opened on: a
+  // new filter, order or search starts from the first few again.
+  const listKey = `${activeCategory}|${sort}|${query}`;
+  const firstCount =
+    activeCategory === "ALL" && sort === "featured" && !query.trim() ? FIRST_SELECTED : PAGE;
+  const [opened, setOpened] = useState({ key: listKey, count: 0 });
+  const visible = opened.key === listKey ? Math.max(opened.count, firstCount) : firstCount;
+
+  const counts = useMemo(() => {
+    const out: Partial<Record<Category, number>> = { ALL: projects.length };
+    for (const { category } of projects) out[category as Category] = (out[category as Category] ?? 0) + 1;
+    return out;
+  }, [projects]);
+
   /* The controls bar sticks under the floating nav pill so the filters stay
-     reachable deep into a 55-card grid. The sentinel tells us when it has
+     reachable deep into a long grid. The sentinel tells us when it has
      actually stuck, so the acrylic backing only appears once it is needed. */
   const sentinelRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
@@ -79,13 +103,14 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
   }, []);
 
   const filteredProjects = useMemo(() => {
+    const needle = query.trim().toLowerCase();
     const matches = projects.filter((project) => {
       const matchCategory = activeCategory === "ALL" || project.category === activeCategory;
       const matchQuery =
-        project.titleEn.toLowerCase().includes(query.toLowerCase()) ||
-        project.titleAr.toLowerCase().includes(query.toLowerCase()) ||
-        project.descEn.toLowerCase().includes(query.toLowerCase()) ||
-        project.descAr.toLowerCase().includes(query.toLowerCase());
+        project.titleEn.toLowerCase().includes(needle) ||
+        project.titleAr.toLowerCase().includes(needle) ||
+        project.descEn.toLowerCase().includes(needle) ||
+        project.descAr.toLowerCase().includes(needle);
       return matchCategory && matchQuery;
     });
     const newest = (a: ProjectCardData, b: ProjectCardData) => b.publishedAt.localeCompare(a.publishedAt);
@@ -95,7 +120,9 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
         ? (a, b) => b.likeCount - a.likeCount || newest(a, b)
         : sort === "az"
           ? (a, b) => title(a).localeCompare(title(b), locale)
-          : newest
+          : sort === "featured"
+            ? (a, b) => Number(b.featured) - Number(a.featured) || newest(a, b)
+            : newest
     );
   }, [projects, activeCategory, query, sort, locale]);
 
@@ -107,7 +134,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
         style={{ top: STICKY_TOP }}
         className={cn(
           // bleeds into the page gutter so cards never show at the edges
-          "sticky z-30 -mx-6 flex flex-col justify-between gap-4 px-6 py-3 transition-[background-color,border-color,box-shadow] duration-300 lg:-mx-8 lg:px-8 md:flex-row md:items-center",
+          "sticky z-30 -mx-6 flex flex-col justify-between gap-4 px-6 py-3 transition-[background-color,border-color,box-shadow] duration-300 lg:-mx-8 lg:px-8 lg:flex-row lg:items-center",
           stuck
             ? "rounded-2xl border border-border bg-surface-acrylic shadow-lg backdrop-blur-2xl"
             : "border border-transparent bg-transparent"
@@ -128,7 +155,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
                 onClick={() => setPicked(category)}
                 aria-pressed={activeCategory === category}
                 className={cn(
-                  "relative px-4 py-2 text-sm font-medium rounded-full transition-colors whitespace-nowrap",
+                  "relative min-h-11 px-4 py-2 text-sm font-medium md:min-h-0 rounded-full transition-colors whitespace-nowrap",
                   activeCategory === category
                     ? "text-white"
                     : "text-text-secondary hover:text-text-primary hover:bg-accent-light"
@@ -141,7 +168,8 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
                     transition={{ type: "spring", stiffness: 300, damping: 25 }}
                   />
                 )}
-                {t(categoryTranslationKey[category] as Parameters<typeof t>[0])}
+                {t(categoryTranslationKey[category] as Parameters<typeof t>[0])}{" "}
+                <span className="ms-0.5 text-xs tabular-nums opacity-80">{counts[category] ?? 0}</span>
               </button>
             ))}
           </div>
@@ -153,7 +181,9 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
             on screen, otherwise there would be no way to see or clear it. */}
         <div
           className={cn(
-            "flex items-center gap-4 shrink-0",
+            // On a phone the search takes a row of its own; beside the other
+            // two it had 67px for a 119px placeholder.
+            "flex flex-wrap items-center justify-between gap-3 shrink-0 md:flex-nowrap md:gap-4",
             stuck && !query && "max-md:hidden"
           )}
         >
@@ -161,6 +191,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
             <Input
               type="text"
               placeholder={t("filters.search")}
+              aria-label={t("filters.search")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               icon={<Search className="w-4 h-4" />}
@@ -170,7 +201,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
             aria-label={t("filters.sortLabel")}
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="shrink-0 rounded-xl border border-border bg-glass-bg px-3 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+            className="min-h-11 shrink-0 rounded-xl border border-border bg-glass-bg px-3 py-2.5 md:min-h-0 text-sm text-text-primary focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
           >
             {SORTS.map((s) => (
               <option key={s} value={s}>
@@ -186,7 +217,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
               aria-pressed={view === "grid"}
               onClick={() => setView("grid")}
               className={cn(
-                "relative p-2 rounded-full transition-colors",
+                "relative flex h-11 w-11 items-center justify-center rounded-full transition-colors md:h-8 md:w-8",
                 view === "grid" ? "text-white" : "text-text-secondary hover:text-text-primary"
               )}
             >
@@ -204,7 +235,7 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
               aria-pressed={view === "list"}
               onClick={() => setView("list")}
               className={cn(
-                "relative p-2 rounded-full transition-colors",
+                "relative flex h-11 w-11 items-center justify-center rounded-full transition-colors md:h-8 md:w-8",
                 view === "list" ? "text-white" : "text-text-secondary hover:text-text-primary"
               )}
             >
@@ -229,8 +260,19 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
           className="flex flex-col items-center justify-center py-20 text-center"
         >
           <Search className="w-12 h-12 text-text-tertiary mb-4" />
-          <h3 className="text-xl font-medium text-text-primary mb-1">No results found</h3>
-          <p className="text-text-secondary">Try a different search term or category.</p>
+          <h2 className="mb-1 text-xl font-bold text-text-primary">{t("empty.title")}</h2>
+          <p className="text-text-secondary">{t("empty.hint")}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery("");
+              setPicked("ALL");
+              setSort("featured");
+            }}
+            className="btn-pill mt-7"
+          >
+            {t("empty.reset")}
+          </button>
         </motion.div>
       ) : (
         <motion.div
@@ -243,11 +285,22 @@ export function ProjectGrid({ projects, initialCategory = "ALL" }: ProjectGridPr
           )}
         >
           <AnimatePresence mode="popLayout" initial={false}>
-            {filteredProjects.map((project, index) => (
+            {filteredProjects.slice(0, visible).map((project, index) => (
               <ProjectCard key={project.id} project={project} view={view} index={index} titleAs="h2" />
             ))}
           </AnimatePresence>
         </motion.div>
+      )}
+
+      {filteredProjects.length > visible && (
+        <button
+          type="button"
+          onClick={() => setOpened({ key: listKey, count: visible + PAGE })}
+          className="btn-pill btn-pill-ghost mx-auto mt-4"
+        >
+          {t("showMore")}
+          <span className="tabular-nums opacity-70">{filteredProjects.length - visible}</span>
+        </button>
       )}
     </div>
   );
