@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/apply-text-corrections.mjs && next build",
+    "build": "node scripts/apply-text-corrections.mjs && node scripts/build-image-sizes.mjs && next build",
+    "images:sizes": "node scripts/build-image-sizes.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

@@ -19,7 +19,7 @@ const RECAPTCHA_FRAME = "https://www.google.com/recaptcha/ https://recaptcha.goo
 /**
  * The one Vercel Blob store admin uploads land in. A wildcard over
  * *.public.blob.vercel-storage.com let anyone route any Blob customer's
- * images through this site's optimizer (and its quota). R2 was never used.
+ * images through this site. R2 was never used.
  */
 const MEDIA_HOSTS = `https://${BLOB_HOST}`;
 
@@ -61,12 +61,15 @@ const nextConfig: NextConfig = {
   // Don't advertise the framework/version.
   poweredByHeader: false,
   images: {
-    formats: ["image/avif", "image/webp"],
-    // Cache optimized derivatives for a month instead of the 60s default.
-    minimumCacheTTL: 2678400,
+    // Static copies made at build time, not the host's metered resizer.
+    // See src/lib/image-loader.ts.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    // The two copies, then the original (up to 2400px).
+    deviceSizes: [640, 1200, 2400],
+    imageSizes: [],
     // 90 for the full-screen viewer; everything else uses the default 75.
     qualities: [75, 90],
-    remotePatterns: [{ protocol: "https", hostname: BLOB_HOST }],
   },
   async headers() {
     return [

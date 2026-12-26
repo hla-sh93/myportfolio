@@ -26,7 +26,7 @@ const optionalText = (label: string, max: number) =>
 /**
  * A picture the site can actually show: a file under public/ ("/images/…")
  * or one in this project's Blob store. Anything else would be refused by the
- * image optimizer and the CSP and render as a broken image.
+ * CSP and render as a broken image.
  */
 export function isDisplayableImage(url: string): boolean {
   if (/^\/(?!\/)/.test(url)) return !url.includes("..");
