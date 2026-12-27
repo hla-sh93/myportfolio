@@ -1,9 +1,10 @@
 import { ViewTracker } from "@/components/features/ViewTracker";
-import { ContactForm } from "@/components/features/ContactForm";
+import { ProjectRequest } from "@/components/features/ProjectRequest";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Globe, Mail, MapPin } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { localizedPageMetadata } from "@/lib/seo";
+import { whatsappUrl } from "@/lib/whatsapp";
 
 export async function generateMetadata({
   params,
@@ -102,13 +103,18 @@ export default async function ContactPage({
             </ul>
           </div>
 
-          {/* Form — Drake line panel */}
-          <div className="lg:col-span-8">
-            <div className="card-line card-line-static p-8 md:p-12">
-              <h2 className="title-display mb-10 font-display text-2xl md:text-3xl">
-                {t("form.send")}
+          {/* The conversation comes first on a phone, the other channels after it. */}
+          <div id="request" className="order-first scroll-mt-28 lg:order-none lg:col-span-8">
+            <div className="card-line card-line-static p-6 md:p-12">
+              <h2 className="title-display mb-6 font-display text-2xl md:text-3xl">
+                {t("request.title")}
               </h2>
-              <ContactForm />
+              <ProjectRequest />
+              <noscript>
+                <a href={whatsappUrl("")} className="mt-6 inline-block font-semibold text-accent-text underline underline-offset-4">
+                  {t("request.sendWhatsapp")}
+                </a>
+              </noscript>
             </div>
           </div>
         </div>

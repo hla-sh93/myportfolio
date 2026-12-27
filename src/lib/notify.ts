@@ -1,4 +1,5 @@
 import "server-only";
+import { parseContactDetail } from "@/lib/contact-detail";
 import { subjectLabel } from "@/lib/format";
 
 /**
@@ -25,6 +26,9 @@ export async function notifyNewMessage(m: Message): Promise<void> {
   if (!key || !to) return;
 
   const from = process.env.CONTACT_NOTIFY_FROM?.trim() || "Portfolio <onboarding@resend.dev>";
+  // A phone number can be left instead of an address.
+  const byEmail = parseContactDetail(m.email)?.kind === "email";
+  const replyHint = "Reply to this email to answer them directly.";
   // Header-safe: a newline in a subject is how header injection starts.
   const oneLine = (s: string) => s.replace(/[\r\n]+/g, " ").slice(0, 120);
 
@@ -35,10 +39,10 @@ export async function notifyNewMessage(m: Message): Promise<void> {
       body: JSON.stringify({
         from,
         to: [to],
-        reply_to: m.email,
+        ...(byEmail ? { reply_to: m.email } : {}),
         subject: `New message: ${oneLine(subjectLabel(m.subject))} (${oneLine(m.name)})`,
-        text: `${m.name} <${m.email}>\nSubject: ${subjectLabel(m.subject)}\n\n${m.message}\n\nReply to this email to answer them directly.`,
-        html: `<p><strong>${escapeHtml(m.name)}</strong> &lt;${escapeHtml(m.email)}&gt;<br>Subject: ${escapeHtml(subjectLabel(m.subject))}</p><p style="white-space:pre-wrap">${escapeHtml(m.message)}</p><p style="color:#666">Reply to this email to answer them directly.</p>`,
+        text: `${m.name} <${m.email}>\nSubject: ${subjectLabel(m.subject)}\n\n${m.message}${byEmail ? `\n\n${replyHint}` : ""}`,
+        html: `<p><strong>${escapeHtml(m.name)}</strong> &lt;${escapeHtml(m.email)}&gt;<br>Subject: ${escapeHtml(subjectLabel(m.subject))}</p><p style="white-space:pre-wrap">${escapeHtml(m.message)}</p>${byEmail ? `<p style="color:#666">${replyHint}</p>` : ""}`,
       }),
       signal: AbortSignal.timeout(8000),
     });

@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     // 5. Save — database when configured, file store otherwise
     const message = {
       name: data.name,
-      email: data.email,
+      email: data.contact,
       subject: data.subject,
       message: data.message,
     };

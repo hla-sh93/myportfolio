@@ -11,7 +11,9 @@ import {
   Reply,
   Trash2,
 } from "lucide-react";
+import { internationalDigits, parseContactDetail } from "@/lib/contact-detail";
 import { subjectLabel } from "@/lib/format";
+import { whatsappUrl } from "@/lib/whatsapp";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 
@@ -86,7 +88,7 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
             style={{ color: "var(--panel-muted)" }}
           >
             {messages.length === 0
-              ? "No messages yet. Submissions from the contact form land here."
+              ? "No messages yet. Requests from the contact page land here."
               : "Nothing matches this filter."}
           </p>
         ) : (
@@ -120,12 +122,12 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                       <span
                         className={`block truncate text-sm ${m.read ? "font-medium" : "font-bold"}`}
                       >
-                        {m.name}
+                        <bdi>{m.name}</bdi>
                         <span
                           className="ms-2 font-normal"
                           style={{ color: "var(--panel-muted)" }}
                         >
-                          {m.email}
+                          <bdi>{m.email}</bdi>
                         </span>
                       </span>
                       <span
@@ -134,7 +136,7 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                       >
                         <span className="font-medium">{subjectLabel(m.subject)}</span>
                         {" — "}
-                        {m.message}
+                        <bdi>{m.message}</bdi>
                       </span>
                     </span>
 
@@ -159,21 +161,14 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
                   {open && (
                     <div className="space-y-3 px-5 pb-4 pt-1.5 ps-[4.25rem]">
                       <p
+                        dir="auto"
                         className="whitespace-pre-wrap rounded-lg p-4 text-sm"
                         style={{ background: "var(--panel-hover)" }}
                       >
                         {m.message}
                       </p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <a
-                          href={`mailto:${m.email}?subject=${encodeURIComponent(
-                            `Re: ${subjectLabel(m.subject)}`
-                          )}`}
-                          className="panel-btn panel-btn-primary !py-1.5 text-xs"
-                        >
-                          <Reply size={14} />
-                          Reply by email
-                        </a>
+                        <ReplyLink message={m} />
                         <button
                           className="panel-btn panel-btn-ghost !py-1.5 text-xs"
                           onClick={() =>
@@ -237,5 +232,28 @@ export function MessagesList({ messages }: { messages: StoredMessage[] }) {
         )}
       </div>
     </div>
+  );
+}
+
+/** Answers on whatever the sender left: email, WhatsApp, or a plain call. */
+function ReplyLink({ message: m }: { message: StoredMessage }) {
+  const detail = parseContactDetail(m.email);
+  const international = detail?.kind === "phone" ? internationalDigits(detail.value) : null;
+  const [href, text] =
+    detail?.kind !== "phone"
+      ? [`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${subjectLabel(m.subject)}`)}`, "Reply by email"]
+      : international
+        ? [whatsappUrl("", international), "Reply on WhatsApp"]
+        : [`tel:${detail.value}`, "Call"];
+
+  return (
+    <a
+      href={href}
+      {...(international ? { target: "_blank", rel: "noreferrer" } : {})}
+      className="panel-btn panel-btn-primary !py-1.5 text-xs"
+    >
+      <Reply size={14} />
+      {text}
+    </a>
   );
 }

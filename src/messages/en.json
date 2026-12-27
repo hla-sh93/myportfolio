@@ -270,44 +270,6 @@
     "title": "Contact",
     "subtitle": "Let's get started",
     "description": "Got a project or a question? Write to me and you'll get a reply within one working day.",
-    "form": {
-      "name": "Your Name",
-      "namePlaceholder": "Your full name",
-      "email": "Your Email",
-      "emailPlaceholder": "you@company.com",
-      "subject": "Subject",
-      "message": "Your Message",
-      "messagePlaceholder": "Tell me about the project: the idea, who it's for, and the time you have…",
-      "submit": "Send Message",
-      "send": "Send Message",
-      "sending": "Sending...",
-      "success": "Message sent",
-      "error": "Something went wrong. Please try again.",
-      "successTitle": "Your message arrived",
-      "successDescription": "Thanks for writing. You'll get a reply within one working day.",
-      "errorTitle": "Could not send",
-      "errorDescription": "Something went wrong on my end. Please try again.",
-      "subjectOptions": {
-        "projectInquiry": "Project Inquiry",
-        "collaboration": "Collaboration",
-        "general": "General Question"
-      },
-      "verificationUnavailable": "Google verification could not load. Reload the page and try again.",
-      "validation": {
-        "nameRequired": "Please enter your name",
-        "nameMin": "Name must be at least 2 characters",
-        "nameMax": "Name must be at most 100 characters",
-        "emailRequired": "Please enter your email",
-        "emailInvalid": "Please enter a valid email address",
-        "emailMax": "Email is too long",
-        "subjectInvalid": "Please choose a subject",
-        "messageRequired": "Please write a message",
-        "messageMin": "Message must be at least 10 characters",
-        "messageMax": "Message must be at most 5000 characters"
-      },
-      "privacyNote": "Your details are used only to answer your message. <link>Privacy policy</link>",
-      "recaptchaNotice": "This site is protected by reCAPTCHA and the Google <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply."
-    },
     "info": {
       "email": "Email",
       "phone": "Phone",
@@ -319,7 +281,201 @@
       "freelance": "Freelance Work",
       "other": "Other"
     },
-    "metaTitle": "Contact — Start a Design or Web Project"
+    "metaTitle": "Contact — Start a Design or Web Project",
+    "request": {
+      "title": "Your request",
+      "greeting": "Hi, I'm Hla. A few short questions about the project, then your request reaches me on WhatsApp.",
+      "logLabel": "Your answers so far",
+      "progress": "{current} of {total}",
+      "next": "Next",
+      "edit": "Edit",
+      "editLabel": "Edit: {field}",
+      "skipped": {
+        "undecided": "Not decided yet",
+        "none": "Nothing to add"
+      },
+      "errors": {
+        "required": "Write an answer to continue.",
+        "name": "Write at least 2 characters.",
+        "contact": "Enter a valid phone number with its country code, or a valid email address."
+      },
+      "steps": {
+        "service": {
+          "question": "What do you need?",
+          "label": "Service",
+          "options": {
+            "uiux": "UI/UX design",
+            "website": "A website",
+            "graphic": "Branding & graphics",
+            "video": "Video & motion",
+            "question": "Something else"
+          }
+        },
+        "uiuxKind": {
+          "question": "What needs designing?",
+          "label": "Product",
+          "options": {
+            "app": "Mobile app",
+            "website": "Website",
+            "dashboard": "Dashboard",
+            "other": "Other"
+          }
+        },
+        "uiuxStage": {
+          "question": "Is it new, or does it already exist?",
+          "label": "Stage",
+          "options": {
+            "new": "New product",
+            "redesign": "Redesign"
+          }
+        },
+        "websiteStage": {
+          "question": "Is it a new site or an existing one?",
+          "label": "Stage",
+          "options": {
+            "new": "New site",
+            "existing": "Improve an existing site"
+          }
+        },
+        "websitePages": {
+          "question": "Roughly how many pages?",
+          "label": "Pages",
+          "options": {
+            "one": "One page",
+            "few": "2 to 5",
+            "several": "6 to 10",
+            "many": "More than 10",
+            "undecided": "Not decided yet"
+          }
+        },
+        "graphicKind": {
+          "question": "What kind of design?",
+          "label": "Type",
+          "options": {
+            "identity": "Logo & identity",
+            "social": "Social media designs",
+            "print": "Print",
+            "other": "Other"
+          }
+        },
+        "graphicBrand": {
+          "question": "Do you already have a brand identity?",
+          "label": "Current identity",
+          "options": {
+            "ready": "Yes, it's ready",
+            "refresh": "Yes, but it needs a refresh",
+            "none": "Not yet"
+          }
+        },
+        "videoKind": {
+          "question": "What kind of video?",
+          "label": "Type",
+          "options": {
+            "ad": "Promo video",
+            "motion": "Motion graphics",
+            "editing": "Editing existing footage",
+            "other": "Other"
+          }
+        },
+        "videoLength": {
+          "question": "How long should it be?",
+          "label": "Length",
+          "options": {
+            "short": "Under 30 seconds",
+            "medium": "30 to 60 seconds",
+            "long": "Over a minute",
+            "undecided": "Not decided yet"
+          }
+        },
+        "videoSize": {
+          "question": "Which format?",
+          "label": "Format",
+          "options": {
+            "vertical": "Vertical 9:16",
+            "square": "Square 1:1",
+            "wide": "Wide 16:9",
+            "several": "More than one"
+          }
+        },
+        "question": {
+          "question": "What would you like to ask?",
+          "label": "Question",
+          "placeholder": "Write your question here"
+        },
+        "deadline": {
+          "question": "When do you need it?",
+          "label": "Deadline",
+          "options": {
+            "soon": "As soon as possible",
+            "month": "Within a month",
+            "quarter": "Within 3 months",
+            "undecided": "Not decided yet"
+          }
+        },
+        "budget": {
+          "question": "What's your approximate budget?",
+          "label": "Budget",
+          "placeholder": "Amount and currency"
+        },
+        "details": {
+          "question": "Anything else that would help?",
+          "label": "Details",
+          "placeholder": "The idea, who it's for, links to work you like…"
+        },
+        "name": {
+          "question": "What's your name?",
+          "label": "Name",
+          "placeholder": "Your full name"
+        },
+        "contact": {
+          "question": "How can I reach you?",
+          "label": "Contact",
+          "placeholder": "Phone with country code, or email"
+        }
+      },
+      "reviewTitle": "Check your request before sending",
+      "messageTitle": {
+        "project": "New project request from the website",
+        "question": "Question from the website"
+      },
+      "sendWhatsapp": "Send on WhatsApp",
+      "sendSite": "Send without WhatsApp",
+      "openAgain": "Open WhatsApp again",
+      "retry": "Try again",
+      "restart": "New request",
+      "delivery": {
+        "whatsapp": {
+          "saving": {
+            "title": "One last step in WhatsApp",
+            "body": "The message is written. Press send inside WhatsApp and it reaches me."
+          },
+          "saved": {
+            "title": "One last step in WhatsApp",
+            "body": "The message is written. Press send inside WhatsApp and it reaches me. I also have a saved copy of your request."
+          },
+          "failed": {
+            "title": "One last step in WhatsApp",
+            "body": "The message is written. The site could not save a copy, so your request only reaches me once you press send inside WhatsApp."
+          }
+        },
+        "site": {
+          "saving": {
+            "title": "Sending…",
+            "body": "Just a moment."
+          },
+          "saved": {
+            "title": "Your request arrived",
+            "body": "Thanks for writing. You'll get a reply within one working day."
+          },
+          "failed": {
+            "title": "Could not send",
+            "body": "Your request hasn't reached me yet. Your answers are still on this page: try again, or send them on WhatsApp."
+          }
+        }
+      },
+      "privacyNote": "Your details are saved when you send, and used only to answer you. <link>Privacy policy</link>",
+      "recaptchaNotice": "This site is protected by reCAPTCHA and the Google <privacy>Privacy Policy</privacy> and <terms>Terms of Service</terms> apply."
+    }
   },
   "footer": {
     "rights": "All rights reserved.",
@@ -386,12 +542,12 @@
     "description": "What this site collects, why, and how long it is kept.",
     "sections": {
       "form": {
-        "title": "Contact form messages",
-        "body": "When you send a message, your name, email, subject and message are saved. They are used only to answer you. They are not sold or used for marketing. A copy may reach my inbox through an email service provider."
+        "title": "Contact page requests",
+        "body": "When you send a request, your answers, your name and the phone number or email you give are saved. They are also saved when you press “Send on WhatsApp”, even if you don't send the message from WhatsApp afterwards. They are used only to answer you. They are not sold or used for marketing. A copy may reach my inbox through an email service provider. Messages inside WhatsApp fall under WhatsApp's own policy."
       },
       "retention": {
         "title": "How long it is kept",
-        "body": "A message stays saved until I delete it from the inbox. You can ask for yours to be deleted at any time by writing to <email>hla.shindeah@gmail.com</email>."
+        "body": "A request stays saved until I delete it from the inbox. You can ask for yours to be deleted at any time by writing to <email>hla.shindeah@gmail.com</email>."
       },
       "stats": {
         "title": "Visit statistics",

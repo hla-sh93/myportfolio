@@ -96,13 +96,46 @@ test("an article renders with its structured data and related reading", async ({
   await expect(page.locator("#related-heading")).toBeVisible();
 });
 
-test("a start-a-project button opens the form on a project inquiry", async ({ page }) => {
-  await page.goto("/en/contact");
-  await expect(page.locator("select[name=subject]")).toHaveValue(/general/i);
+test("a guided request reaches WhatsApp and is saved on the way", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "whatsapp" }));
+  let saved: Record<string, string> | undefined;
+  await page.route("**/api/contact", (route) => {
+    saved = route.request().postDataJSON();
+    return route.fulfill({ status: 200, contentType: "application/json", body: '{"success":true}' });
+  });
+  const errors = trackErrors(page);
+
   await page.goto("/en");
-  await page.locator("main a[href*='/contact?subject=project']").first().click();
-  await expect(page.locator("select[name=subject]")).toHaveValue(/project/i);
-  await expect(page.locator("form a[href$='/privacy']")).toBeVisible();
+  await page.locator("main a[href$='/contact#request']").first().click();
+  const pick = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await pick("A website");
+  await pick("New site");
+  await pick("2 to 5");
+  await pick("Within a month");
+  await page.locator("input[name=budget]").fill("500 USD");
+  await pick("Next");
+  await pick("Nothing to add");
+  await page.locator("input[name=name]").fill("Smoke Test");
+  await pick("Next");
+  await page.locator("input[name=contact]").fill("not a contact");
+  await pick("Next");
+  await expect(page.locator("input[name=contact]")).toHaveAttribute("aria-invalid", "true");
+  await page.locator("input[name=contact]").fill("+\u0669\u0666\u0663 991 000 000");
+  await pick("Next");
+
+  // Changing one answer from the summary keeps all the others.
+  await pick("Edit: Pages");
+  await pick("One page");
+  await expect(page.locator("main a[href$='/privacy']")).toBeVisible();
+
+  const opened = context.waitForEvent("page");
+  await page.getByRole("link", { name: "Send on WhatsApp" }).click();
+  const text = new URL((await opened).url()).searchParams.get("text");
+  expect(text).toContain("Pages: One page");
+  expect(text).toContain("Budget: 500 USD");
+  await expect(page.getByRole("status").filter({ hasText: "saved copy" })).toBeVisible();
+  expect(saved).toMatchObject({ name: "Smoke Test", contact: "+963991000000", subject: "PROJECT_INQUIRY" });
+  expect(errors).toEqual([]);
 });
 
 test("the admin console only runs scripts named by its own response", async ({ page, request }) => {
@@ -122,24 +155,23 @@ test("the admin console only runs scripts named by its own response", async ({ p
   expect(errors).toEqual([]);
 });
 
-test("contact form flags empty fields and keeps a failed send on screen", async ({ page }) => {
+test("a request the site could not take stays on screen", async ({ page }) => {
   // Never reaches the real endpoint: a send that fails is what is tested.
-  await page.route("**/api/contact", (route) =>
-    route.fulfill({ status: 500, contentType: "application/json", body: '{"error":"Server is down"}' })
-  );
+  await page.route("**/api/contact", (route) => route.fulfill({ status: 500, contentType: "application/json", body: "{}" }));
   await page.goto("/en/contact");
-  await page.locator("form button[type=submit]").click();
-  await expect(page.locator("form [aria-invalid=true]")).not.toHaveCount(0);
-
+  const pick = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await pick("Something else");
+  await pick("Next");
+  await expect(page.locator("textarea[aria-invalid=true]")).toBeVisible();
+  await page.locator("textarea[name=question]").fill("Do you take on small projects?");
+  await pick("Next");
   await page.locator("input[name=name]").fill("Smoke Test");
-  await page.locator("input[name=email]").fill("smoke@example.com");
-  await page.locator("textarea[name=message]").fill("A message long enough to pass validation.");
-  await page.locator("form button[type=submit]").click();
-
-  const alert = page.locator("form div[role=alert]");
-  await expect(alert).toContainText("Server is down");
-  await page.waitForTimeout(5000); // longer than a toast lives
-  await expect(alert).toBeVisible();
+  await pick("Next");
+  await page.locator("input[name=contact]").fill("smoke@example.com");
+  await pick("Next");
+  await pick("Send without WhatsApp");
+  await expect(page.getByRole("heading", { name: "Could not send" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
 });
 
 test("admin stays closed to anonymous visitors", async ({ page }) => {

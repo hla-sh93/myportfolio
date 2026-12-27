@@ -15,7 +15,7 @@ export function clientMessages(messages: AbstractIntlMessages): AbstractIntlMess
   return {
     ...pick(m, ["nav", "hero", "home", "blog", "common", "theme", "error", "a11y"]),
     about: pick(m.about, ["skills"]),
-    contact: pick(m.contact, ["form"]),
+    contact: pick(m.contact, ["request"]),
     projects: {
       ...pick(m.projects, ["categories", "filters", "showMore", "empty"]),
       detail: pick(m.projects.detail as Tree, ["roles"]),
